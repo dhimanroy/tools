@@ -24,9 +24,9 @@ const IMG_RE = /\.(png|jpe?g|webp)$/i;
 const SPEC_RE = /\.(ya?ml|json)$/i;
 const DEFAULT_LAYOUT = { rows: 1, cols: 1, width: 820, height: 660, margin: 0, colGap: 24, rowGap: 24, backgroundColor: '#ffffff' };
 const DEFAULTS = {
-  arrow: { x1: 0.40, y1: 0.40, x2: 0.50, y2: 0.47, color: '#dc2626', width: 2.2, headSize: 20, headAngle: 15, dash: 'solid' },
+  arrow: { x1: 0.40, y1: 0.40, x2: 0.50, y2: 0.47, color: '#dc2626', width: 4, headSize: 25, headAngle: 15, dash: 'solid' },
   callout: {
-    text: '$Re_\\tau$', x: 0.42, y: 0.42, fontSize: 24, fontFamily: 'Times', color: '#0f172a', bold: false, italic: false,
+    text: '$Re_\\tau$', x: 0.42, y: 0.42, fontSize: 35, fontFamily: 'Times', color: '#dc2626', bold: false, italic: false,
     boxEnabled: true, boxColor: '#ffffff', boxBorderColor: '#94a3b8', boxBorderWidth: 1, boxRadius: 4, boxPadding: 5
   },
   swatch: { x1: 0.44, y1: 0.50, x2: 0.49, y2: 0.50, color: '#2563eb', width: 3, dash: 'solid' },
