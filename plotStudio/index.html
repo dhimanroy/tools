@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>plotStudio</title>
+  <meta name="description"
+    content="Client-side multi-panel scientific figure composer with vector annotations, LaTeX callouts, and YAML layout specs.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS (v3 Play CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- js-yaml (JSON fallback if unavailable) -->
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+
+  <!-- MathJax v3 — SVG output, self-contained glyphs so each SVG can be rasterised standalone -->
+  <script>
+    window.MathJax = {
+      tex: { packages: { '[+]': ['ams'] } },
+      svg: { fontCache: 'local' },
+      options: { enableMenu: false },
+      startup: {
+        typeset: false,
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => window.__onMathJaxReady && window.__onMathJaxReady());
+        }
+      }
+    };
+  </script>
+  <script async id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+    onerror="window.__onMathJaxFail && window.__onMathJaxFail()"></script>
+
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <div class="app">
+    <!-- ================= HEADER ================= -->
+    <header class="hdr">
+      <div class="row" style="gap:10px">
+        <svg width="26" height="26" viewBox="0 0 26 26">
+          <rect x="1" y="1" width="24" height="24" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <line x1="3.5" y1="20.5" x2="22.5" y2="20.5" stroke="#475569" stroke-width="1" stroke-linecap="round" />
+          <path d="M3.5 20.5 C6 20.5 7 9.5 10.5 9.5 C14 9.5 15 20.5 17.5 20.5 Z" fill="#0284c7" fill-opacity=".55"
+            stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round" />
+          <path d="M8.5 20.5 C11 20.5 12 12 15.5 12 C19 12 20 20.5 22.5 20.5 Z" fill="#f97316" fill-opacity=".5"
+            stroke="#fb923c" stroke-width="1.2" stroke-linejoin="round" />
+          <path d="M20.5 5.5 L16.2 10.2 M16.2 10.2 h3.2 M16.2 10.2 v-3.2" stroke="#f8fafc" stroke-width="1.6"
+            fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <div style="font-weight:700;color:#f1f5f9;font-size:13.5px;letter-spacing:-.01em">plotStudio</div>
+          <div class="mono" style="font-size:9.5px;color:#475569">plots ⟂ annotations · client-side</div>
+        </div>
+      </div>
+      <div class="vsep"></div>
+      <label class="row"><span class="lbl" style="margin:0">Figure</span><input id="figName" class="inp"
+          style="width:150px" spellcheck="false"></label>
+      <label class="row"><span class="lbl" style="margin:0">Output</span><input id="figOutput" class="inp"
+          style="width:170px" spellcheck="false" title="Output PNG filename for this figure"></label>
+      <span id="diskPill" class="pill" title="Storage mode">◌ MEMORY</span>
+      <div class="row" style="margin-left:auto;gap:6px">
+        <button id="btnUndo" class="btn icon" title="Undo (Ctrl+Z)">↶</button>
+        <button id="btnRedo" class="btn icon" title="Redo (Ctrl+Shift+Z)">↷</button>
+        <div class="vsep"></div>
+        <button id="btnSaveYaml" class="btn btn-emerald" title="Save to current file (Ctrl+S)">⤓ Save</button>
+        <button id="btnSaveAs" class="btn sm" title="Save to a new YAML/JSON file">Save As…</button>
+        <select id="expScale" class="inp" style="width:62px" title="Export scale">
+          <option value="1">1×</option>
+          <option value="2" selected>2×</option>
+          <option value="3">3×</option>
+          <option value="4">4×</option>
+        </select>
+        <button id="btnExport" class="btn btn-emerald" title="Export active figure">⬇ Export PNG</button>
+        <button id="btnBatch" class="btn btn-primary" title="Export all figures in project / workspace">⬇ Export All</button>
+      </div>
+    </header>
+
+    <div class="main">
+      <!-- ================= LEFT PANEL ================= -->
+      <aside class="side left">
+        <div class="section">
+          <div class="sec-title">Workspace</div>
+          <div class="g2">
+            <button id="btnOpenDir" class="btn btn-amber">📂 Open Folder</button>
+            <button id="btnReload" class="btn" title="Re-scan folder and refresh changed PNGs">⟳ Reload Images</button>
+            <button id="btnAddImages" class="btn sm">＋ Add images</button>
+            <button id="btnLoadDirRO" class="btn sm"
+              title="Read-only folder import (browsers without File System Access API)">Import folder (RO)</button>
+          </div>
+          <div class="row" style="margin-top:8px;justify-content:space-between">
+            <label class="chk"><input type="checkbox" id="autoWatch"> Auto-watch disk (1.5 s)</label>
+            <span id="wsName" class="mono hint"></span>
+          </div>
+          <div class="row" style="margin-top:8px;gap:6px">
+            <span class="lbl" style="margin:0;white-space:nowrap">Output dir</span>
+            <input id="outDirInput" class="inp" value="output" spellcheck="false" title="Relative folder in working directory for exported PNGs">
+          </div>
+          <div id="fsaNote" class="hint" style="margin-top:6px"></div>
+          <div id="log"></div>
+        </div>
+
+        <div class="section">
+          <details class="sec-details">
+            <summary class="sec-title">Grid Topology <span class="count" id="lySummary"></span></summary>
+            <div class="grp" id="presets" style="width:100%;justify-content:space-between">
+              <button class="btn sm" data-preset="1,1">1×1</button>
+              <button class="btn sm" data-preset="1,2">1×2</button>
+              <button class="btn sm" data-preset="2,1">2×1</button>
+              <button class="btn sm" data-preset="2,2">2×2</button>
+              <button class="btn sm" data-preset="3,2">3×2</button>
+            </div>
+            <div class="g2" style="margin-top:10px">
+              <div><label class="lbl">Rows</label><input id="lyRows" class="inp" type="number" min="1" max="6" step="1">
+              </div>
+              <div><label class="lbl">Cols</label><input id="lyCols" class="inp" type="number" min="1" max="6" step="1">
+              </div>
+              <div><label class="lbl">Width (px)</label><input id="lyW" class="inp" type="number" min="100" step="10">
+              </div>
+              <div><label class="lbl">Height (px)</label><input id="lyH" class="inp" type="number" min="100" step="10">
+              </div>
+              <div><label class="lbl">Margin</label><input id="lyMargin" class="inp" type="number" min="0" step="1"></div>
+              <div><label class="lbl">Background</label>
+                <div class="row" style="gap:4px"><input id="lyBg" type="color" class="clr"><input id="lyBgHex" class="inp"
+                    spellcheck="false"><button type="button" class="btn sm icon" id="btnPickBg" data-pick="__bg__" title="Pick color from plot"></button><button type="button" class="btn sm icon" id="btnNoneBg" title="None (transparent)">⊘</button></div>
+              </div>
+              <div><label class="lbl">Col gap</label><input id="lyColGap" class="inp" type="number" min="0" step="1">
+              </div>
+              <div><label class="lbl">Row gap</label><input id="lyRowGap" class="inp" type="number" min="0" step="1">
+              </div>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button id="btnFitImg" class="btn sm" style="width:100%" title="Match canvas size to slot 1 image">⊡ Fit canvas to image</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="section">
+          <div class="sec-title">Slots <span class="count" id="slotCount"></span></div>
+          <div id="slots"></div>
+          <div class="hint">Drag a library thumbnail onto a canvas cell, or pick per slot. ⇄ swaps the PNG without
+            touching annotations.</div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title">PNG Library <span class="count" id="libCount"></span></div>
+          <div id="lib" class="lib"></div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title">Figures &amp; Previews <span class="count" id="specCount"></span></div>
+          <div id="specs"></div>
+          <div class="row" style="margin-top:6px">
+            <button id="btnNewFig" class="btn sm">＋ New figure</button>
+            <button id="btnOpenYaml" class="btn sm">Open YAML / JSON…</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================= CENTER ================= -->
+      <section class="center">
+        <div class="toolbar">
+          <div class="grp">
+            <button class="btn sm" data-add="arrow" title="Add arrow (A)">↗ Arrow</button>
+            <button class="btn sm" data-add="callout" title="Add callout (T)">T Callout</button>
+            <button class="btn sm" data-add="swatch" title="Add swatch (S)">━ Swatch</button>
+            <button class="btn sm" data-add="badge" title="Add badge (B)">▭ Badge</button>
+            <button class="btn sm" data-add="shape" data-shape="rect" title="Add rectangle / patch (R)">▢ Rect</button>
+            <button class="btn sm" data-add="shape" data-shape="ellipse" title="Add ellipse / circle (O)">◯ Ellipse</button>
+            <button class="btn sm" id="btnPickFlow" title="Pick line color from plot (I)">⌖ Pick</button>
+          </div>
+          <div class="grp" id="alignBar">
+            <button class="btn sm icon" data-align="left" title="Align left"></button>
+            <button class="btn sm icon" data-align="center" title="Align center"></button>
+            <button class="btn sm icon" data-align="right" title="Align right"></button>
+            <button class="btn sm icon" data-align="top" title="Align top"></button>
+            <button class="btn sm icon" data-align="middle" title="Align middle"></button>
+            <button class="btn sm icon" data-align="bottom" title="Align bottom"></button>
+            <button class="btn sm icon" data-dist="h" title="Distribute horizontally (≥3)"></button>
+            <button class="btn sm icon" data-dist="v" title="Distribute vertically (≥3)"></button>
+          </div>
+          <div class="grp">
+            <button class="btn sm" id="btnDup" title="Duplicate (Ctrl+D)">⧉</button>
+            <button class="btn sm" id="btnDel" title="Delete (Del)">🗑</button>
+          </div>
+          <div class="row" style="margin-left:auto;gap:4px">
+            <label class="chk" title="Show slot outlines/labels in the editor (never exported)"><input type="checkbox"
+                id="showGuides" checked> Guides</label>
+            <div class="vsep"></div>
+            <button id="zoomOut" class="btn sm icon" title="Zoom out">−</button>
+            <button id="zoomLbl" class="btn sm mono" style="width:56px" title="Fit to view">100%</button>
+            <button id="zoomIn" class="btn sm icon" title="Zoom in">＋</button>
+            <button id="zoom100" class="btn sm" title="Actual pixels">1:1</button>
+          </div>
+        </div>
+        <div id="viewport" class="checker">
+          <div id="stage"><canvas id="cv"></canvas></div>
+        </div>
+        <div class="footer">
+          <span id="cursorPos" class="mono" style="min-width:120px">x — y —</span>
+          <span id="mjStatus" class="mono">MathJax: loading…</span>
+          <span class="keys" style="margin-left:auto">
+            <span><kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click toggle</span>
+            <span>drag empty → marquee</span>
+            <span><kbd>←↑→↓</kbd> 0.4% · <kbd>Shift</kbd> 2%</span>
+            <span><kbd>Ctrl</kbd>+<kbd>D</kbd> dup</span>
+            <span><kbd>Del</kbd> remove</span>
+            <span><kbd>Ctrl</kbd>+<kbd>A</kbd> all</span>
+            <span>dbl-click edit text</span>
+            <span><kbd>Ctrl</kbd>+wheel zoom</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- ================= RIGHT PANEL ================= -->
+      <aside class="side right">
+        <div class="tabs">
+          <button class="tab active" data-tab="inspector">Inspector &amp; Layers</button>
+          <button class="tab" data-tab="yaml">Live YAML Spec</button>
+        </div>
+        <div class="pane active" id="pane-inspector">
+          <div class="section" id="insp"></div>
+          <div class="section" style="border-bottom:0">
+            <div class="sec-title">Layers <span class="hint" style="text-transform:none;letter-spacing:0">(top =
+                front)</span><span class="count" id="layerCount"></span></div>
+            <div id="layers"></div>
+          </div>
+        </div>
+        <div class="pane" id="pane-yaml">
+          <div class="row" style="padding:8px 10px;gap:6px;flex-wrap:wrap">
+            <button id="yApply" class="btn sm btn-primary">Apply</button>
+            <button id="yCopy" class="btn sm">Copy</button>
+            <button id="yLoad" class="btn sm">Load file…</button>
+            <button id="yDownload" class="btn sm">Download</button>
+            <span id="yStatus" class="ystat ok" style="margin-left:auto">● synced</span>
+          </div>
+          <textarea id="yaml" class="inp" spellcheck="false"></textarea>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <input type="file" id="fileImages" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden>
+  <input type="file" id="fileDir" webkitdirectory directory multiple hidden>
+  <input type="file" id="fileYaml" accept=".yaml,.yml,.json" hidden>
+  <input type="file" id="fileSwap" accept=".png,.jpg,.jpeg,.webp,image/*" hidden>
+  <div id="toasts"></div>
+
+
+  <script src="./app.js"></script>
+</body>
+
+</html>

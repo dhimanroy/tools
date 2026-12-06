@@ -25,6 +25,7 @@ A minimal, fast, and lightweight directory hosting web applications, computation
 | :--- | :---: | :--- | :--- |
 | **fixBib** | `🟢 Live` | [dhimanroy.github.io/fixBib](https://dhimanroy.github.io/fixBib/) | Browser-based BibTeX verification and formatting tool for academic and aerospace publications (AIAA, JFM, PoF). |
 | **deckWeb** | `🟢 Live` | [dhimanroy.github.io/tools/deckWeb](https://dhimanroy.github.io/tools/deckWeb/) | Interactive editor and visualizer for DNS simulation input decks (`deck3d.inp`) with syntax validation and live diffs. |
+| **plotStudio** | `🟢 Live` | [dhimanroy.github.io/tools/plotStudio](https://dhimanroy.github.io/tools/plotStudio/) | Client-side multi-panel scientific figure composer with vector annotations, MathJax LaTeX callouts, YAML specs, and high-DPI PNG export. |
 | **FlowData CFD Inspector** | `🟡 In Dev` | — | Planar velocity fields, boundary layer statistics, and wake profile inspection from simulation datasets. |
 | **JSON & Payload Lab** | `🔵 Planned` | — | Client-side diagnostic workbench for JSONPath filtering, schema validation, and mock payloads. |
 
@@ -44,6 +45,12 @@ tools/
 │   ├── favicon.svg
 │   ├── assets/
 │   ├── src/
+│   └── README.md
+├── plotStudio/                    # Multi-panel scientific figure composer
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   ├── favicon.svg
 │   └── README.md
 ├── get-a-discounted-hair-cut/     # Autonomous coupon tracker micro-app
 │   ├── index.html
