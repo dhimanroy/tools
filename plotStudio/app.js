@@ -22,7 +22,7 @@ const PICK_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" s
 const SHAPES = ['rect', 'ellipse'];
 const IMG_RE = /\.(png|jpe?g|webp)$/i;
 const SPEC_RE = /\.(ya?ml|json)$/i;
-const DEFAULT_LAYOUT = { rows: 1, cols: 1, width: 820, height: 660, margin: 36, colGap: 24, rowGap: 24, backgroundColor: '#ffffff' };
+const DEFAULT_LAYOUT = { rows: 1, cols: 1, width: 820, height: 660, margin: 0, colGap: 24, rowGap: 24, backgroundColor: '#ffffff' };
 const DEFAULTS = {
   arrow: { x1: 0.40, y1: 0.40, x2: 0.50, y2: 0.47, color: '#dc2626', width: 2.2, headSize: 20, headAngle: 15, dash: 'solid' },
   callout: {
