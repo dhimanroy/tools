@@ -7,29 +7,82 @@
 const EX_RATIO = 0.5;      // 1ex = 0.5em (MathJax default metric)
 const EXPX = 48;           // intrinsic px per ex when rasterising SVG (oversampled; drawn scaled)
 const NUDGE = 0.004, NUDGE_BIG = 0.02;
+const TIMES_FALLBACK = "'Tinos', 'Times New Roman', Times, serif";
 const FONT_STACK = {
   'Inter': "Inter, system-ui, sans-serif",
-  'Helvetica': "Helvetica, Arial, sans-serif",
+  'Helvetica': "Helvetica, Arial, Inter, sans-serif",
+  'Arial': "Arial, Helvetica, Inter, sans-serif",
   'Times': "'Tinos', 'Times New Roman', Times, 'STIX Two Text', serif",
-  'Latin Modern': "'Latin Modern Roman', 'CMU Serif', 'Times New Roman', serif",
+  'Times New Roman': `'Times New Roman', ${TIMES_FALLBACK}`,
+  'Georgia': `Georgia, ${TIMES_FALLBACK}`,
+  'Palatino': `'Palatino Linotype', 'Book Antiqua', Palatino, ${TIMES_FALLBACK}`,
+  'Latin Modern': `'Latin Modern Roman', 'CMU Serif', ${TIMES_FALLBACK}`,
+  'STIX Two Text': `'STIX Two Text', 'STIXGeneral', ${TIMES_FALLBACK}`,
+  'DejaVu Sans': "'DejaVu Sans', Arial, Inter, sans-serif",
+  'DejaVu Serif': `'DejaVu Serif', ${TIMES_FALLBACK}`,
+  'Liberation Sans': "'Liberation Sans', Arial, Inter, sans-serif",
+  'Liberation Serif': `'Liberation Serif', ${TIMES_FALLBACK}`,
+  'Courier New': "'Courier New', 'JetBrains Mono', monospace",
   'JetBrains Mono': "'JetBrains Mono', ui-monospace, monospace",
+  'system-ui': "system-ui, Inter, sans-serif",
 };
+let sysFonts = [];
+async function loadSystemFonts() {
+  if (typeof window.queryLocalFonts !== 'function') return toast('System font list requires Chrome/Edge on localhost or HTTPS', 'warn');
+  try {
+    const list = await window.queryLocalFonts();
+    sysFonts = [...new Set(list.map(f => f.family))].sort((a, b) => a.localeCompare(b));
+    renderInspector();
+    toast(`Loaded ${sysFonts.length} system fonts`, 'ok');
+  } catch (err) { toast('Could not load system fonts: ' + err.message, 'warn'); }
+}
 const DASHES = ['solid', 'dashed', 'dotted', 'dashdot'];
 const FITS = ['contain', 'cover', 'stretch'];
-const TYPES = ['arrow', 'callout', 'swatch', 'badge', 'shape'];
-const TYPE_ICON = { arrow: '↗', callout: 'T', swatch: '━', badge: '▭', shape: '⬔' };
+const TYPES = ['arrow', 'callout', 'swatch', 'badge', 'shape', 'symbol', 'curve'];
+const TYPE_ICON = { arrow: '↗', callout: 'T', swatch: '━', badge: '▭', shape: '⬔', symbol: '◆', curve: '∿' };
 const PICK_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3-1.6 1.6-3-3 1.6-1.6z"/><path d="M9.7 6.3L4.2 11.8l-1.7.7.7-1.7 5.5-5.5"/><path d="M7.5 4.5l4 4"/></svg>';
 const SHAPES = ['rect', 'ellipse'];
+const SYMBOLS = [
+  ['circle', 'Circle', '<circle cx="8" cy="8" r="5"/>'],
+  ['square', 'Square', '<rect x="3.5" y="3.5" width="9" height="9"/>'],
+  ['diamond', 'Diamond', '<polygon points="8,2 14,8 8,14 2,8"/>'],
+  ['triangle-up', 'Triangle up', '<polygon points="8,2.5 13.5,12.5 2.5,12.5"/>'],
+  ['triangle-down', 'Triangle down', '<polygon points="2.5,3.5 13.5,3.5 8,13.5"/>'],
+  ['triangle-left', 'Triangle left', '<polygon points="2.5,8 12.5,2.5 12.5,13.5"/>'],
+  ['triangle-right', 'Triangle right', '<polygon points="13.5,8 3.5,2.5 3.5,13.5"/>'],
+  ['star', 'Star', '<polygon points="8,2 9.8,5.8 14,6.4 11,9.3 11.7,13.5 8,11.5 4.3,13.5 5,9.3 2,6.4 6.2,5.8"/>'],
+  ['pentagon', 'Pentagon', '<polygon points="8,2.2 13.5,6.2 11.4,12.7 4.6,12.7 2.5,6.2"/>'],
+  ['hexagon', 'Hexagon', '<polygon points="8,2 13.2,5 13.2,11 8,14 2.8,11 2.8,5"/>'],
+  ['plus', 'Plus (+)', '<path d="M8 2.5v11M2.5 8h11"/>'],
+  ['cross', 'Cross (×)', '<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>'],
+  ['asterisk', 'Asterisk (*)', '<path d="M8 2.2v11.6M3 5.1l10 5.8M13 5.1L3 10.9"/>'],
+  ['paren-left', 'Left parenthesis (', '<path d="M10.5 2.5C6.5 5 6.5 11 10.5 13.5"/>'],
+  ['paren-right', 'Right parenthesis )', '<path d="M5.5 2.5C9.5 5 9.5 11 5.5 13.5"/>'],
+  ['bracket-left', 'Left bracket [', '<path d="M10.5 2.5H6v11h4.5"/>'],
+  ['bracket-right', 'Right bracket ]', '<path d="M5.5 2.5H10v11H5.5"/>'],
+  ['brace-left', 'Left brace {', '<path d="M10.5 2.5c-2 0-2.5 1-2.5 2.5v1.5c0 1-.8 1.5-2 1.5 1.2 0 2 .5 2 1.5V11c0 1.5.5 2.5 2.5 2.5"/>'],
+  ['brace-right', 'Right brace }', '<path d="M5.5 2.5c2 0 2.5 1 2.5 2.5v1.5c0 1 .8 1.5 2 1.5-1.2 0-2 .5-2 1.5V11c0 1.5-.5 2.5-2.5 2.5"/>'],
+  ['angle-left', 'Left angle ⟨', '<path d="M10.5 2.5L5.5 8l5 5.5"/>'],
+  ['angle-right', 'Right angle ⟩', '<path d="M5.5 2.5L10.5 8l-5 5.5"/>'],
+];
+const SYMBOL_IDS = SYMBOLS.map(s => s[0]);
+const OPEN_SYMBOLS = new Set([
+  'plus', 'cross', 'asterisk',
+  'paren-left', 'paren-right', 'bracket-left', 'bracket-right', 'brace-left', 'brace-right', 'angle-left', 'angle-right',
+]);
 const IMG_RE = /\.(png|jpe?g|webp)$/i;
 const SPEC_RE = /\.(ya?ml|json)$/i;
+const DATA_RE = /\.(dat|txt|csv|tsv|plt|mat|h5|hdf5)$/i;
+const H5_RE = /\.(mat|h5|hdf5)$/i;
 const DEFAULT_LAYOUT = { rows: 1, cols: 1, width: 820, height: 660, margin: 0, colGap: 24, rowGap: 24, backgroundColor: '#ffffff' };
+const DEFAULT_CALIBRATION = { id: 'cal_1', name: 'Panel 1', x1Px: 0.15, x2Px: 0.85, x1Val: 0, x2Val: 1, y1Px: 0.85, y2Px: 0.15, y1Val: 0, y2Val: 1, xLog: false, yLog: false, clip: false, locked: false };
 const DEFAULTS = {
   arrow: { x1: 0.40, y1: 0.40, x2: 0.50, y2: 0.47, color: '#dc2626', width: 4, headSize: 25, headAngle: 15, dash: 'solid' },
   callout: {
-    text: '$Re_\\tau$', x: 0.42, y: 0.42, fontSize: 35, fontFamily: 'Times', color: '#dc2626', bold: false, italic: false,
+    text: '$Re_\\tau$', x: 0.42, y: 0.42, rotation: 0, fontSize: 35, fontFamily: 'Times', color: '#dc2626', bold: false, italic: false,
     boxEnabled: true, boxColor: '#ffffff', boxBorderColor: '#94a3b8', boxBorderWidth: 1, boxRadius: 4, boxPadding: 5
   },
-  swatch: { x1: 0.44, y1: 0.50, x2: 0.49, y2: 0.50, color: '#2563eb', width: 3, dash: 'solid' },
+  swatch: { x1: 0.44, y1: 0.50, x2: 0.49, y2: 0.50, color: '#2563eb', width: 3, dash: 'solid', marker: 'none', markerSize: 9, markerFill: '#2563eb' },
   badge: {
     label: 'a) Panel', x: 0.44, y: 0.44, w: 0.20, h: 0.034, fillColor: '#ffffff', strokeColor: '#0f172a', strokeWidth: 1,
     textColor: '#0f172a', fontSize: 14, fontFamily: 'Times', bold: false, italic: false, padding: 6, radius: 3
@@ -37,6 +90,16 @@ const DEFAULTS = {
   shape: {
     shape: 'rect', x: 0.35, y: 0.35, w: 0.22, h: 0.16, fillColor: '#38bdf8', fillOpacity: 0.18, strokeColor: '#0284c7',
     strokeWidth: 2, dash: 'solid', radius: 0
+  },
+  symbol: {
+    symbol: 'circle', x: 0.45, y: 0.45, size: 14, height: 14, lockAspect: true, rotation: 0, fillColor: '#2563eb', fillOpacity: 1,
+    strokeColor: '#0f172a', strokeWidth: 1.5
+  },
+  curve: {
+    label: 'Curve', calId: '', dataset: '', zone: '', xVar: '', yVar: '', formula: '', points: [],
+    color: '#dc2626', width: 2, dash: 'solid', lineEnabled: true,
+    marker: 'none', markerSize: 7, markerFill: '#dc2626', markerStroke: '#0f172a', markerStrokeWidth: 1,
+    markerEvery: 1, markerCount: 0, clip: false,
   },
 };
 
@@ -130,8 +193,41 @@ function normAnn(a) {
     if (!SHAPES.includes(o.shape)) o.shape = 'rect';
     o.fillOpacity = clamp(Number.isFinite(o.fillOpacity) ? o.fillOpacity : 0.18, 0, 1);
   }
+  if (o.type === 'symbol') {
+    if (!SYMBOL_IDS.includes(o.symbol)) o.symbol = 'circle';
+    o.size = Math.max(2, Number.isFinite(o.size) ? o.size : 14);
+    o.height = Math.max(2, Number.isFinite(o.height) ? o.height : o.size);
+    o.lockAspect = o.lockAspect !== false;
+    o.rotation = Number.isFinite(o.rotation) ? o.rotation : 0;
+    o.fillOpacity = clamp(Number.isFinite(o.fillOpacity) ? o.fillOpacity : 1, 0, 1);
+  }
+  if (o.type === 'swatch') {
+    if (!o.marker || (o.marker !== 'none' && !SYMBOL_IDS.includes(o.marker))) o.marker = 'none';
+    o.markerSize = Math.max(2, Number.isFinite(o.markerSize) ? o.markerSize : 9);
+    if (!o.markerFill) o.markerFill = o.color;
+  }
+  if (o.type === 'callout') o.rotation = Number.isFinite(o.rotation) ? o.rotation : 0;
+  if (o.type === 'curve') {
+    if (!o.marker || (o.marker !== 'none' && !SYMBOL_IDS.includes(o.marker))) o.marker = 'none';
+    o.markerSize = Math.max(2, Number.isFinite(o.markerSize) ? o.markerSize : 7);
+    o.markerEvery = Math.max(1, Math.round(Number.isFinite(o.markerEvery) ? o.markerEvery : 1));
+    o.markerCount = Math.max(0, Math.round(Number.isFinite(o.markerCount) ? o.markerCount : 0));
+    o.lineEnabled = o.lineEnabled !== false;
+    o.clip = !!o.clip;
+    o.points = Array.isArray(o.points) ? o.points.filter(p => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1])).map(p => [+p[0], +p[1]]) : [];
+  }
   if (o.text != null) o.text = String(o.text); if (o.label != null) o.label = String(o.label);
   if (!o.id) o.id = uid(o.type);
+  return o;
+}
+function normCal(c, i = 0) {
+  const fresh = !c || !('x1Px' in c);
+  const o = Object.assign({}, DEFAULT_CALIBRATION, c || {});
+  o.id = String(o.id || `cal_${i + 1}`);
+  o.name = String(o.name || `Panel ${i + 1}`);
+  for (const k of ['x1Px', 'x2Px', 'x1Val', 'x2Val', 'y1Px', 'y2Px', 'y1Val', 'y2Val']) o[k] = Number.isFinite(+o[k]) ? +o[k] : DEFAULT_CALIBRATION[k];
+  o.xLog = !!o.xLog; o.yLog = !!o.yLog; o.clip = !!o.clip; o.locked = !!o.locked;
+  o._placed = { x1: !fresh, x2: !fresh, y1: !fresh, y2: !fresh };
   return o;
 }
 function normSpec(obj, name) {
@@ -153,13 +249,14 @@ function normSpec(obj, name) {
   const annotations = (Array.isArray(obj.annotations) ? obj.annotations : []).map(normAnn).filter(Boolean).map(a => {
     if (seen.has(a.id)) a.id = uid(a.type); seen.add(a.id); return a;
   });
-  const fig = { name: safeName(name || obj.name || 'figure'), layout: L, slots, annotations };
+  const calibrations = (Array.isArray(obj.calibrations) ? obj.calibrations : []).map((c, i) => normCal(c, i));
+  const fig = { name: safeName(name || obj.name || 'figure'), layout: L, slots, calibrations, annotations };
   fig.outputName = obj.outputName ? safeOutName(obj.outputName) : defaultOutputName(fig);
   fig._customOut = !!obj.outputName;
   return fig;
 }
 function specToObj(spec) {
-  return roundDeep({
+  const out = {
     version: '1.0',
     name: spec.name,
     outputName: spec.outputName || defaultOutputName(spec),
@@ -170,7 +267,9 @@ function specToObj(spec) {
       return o;
     }),
     annotations: spec.annotations.map(a => { const { id, type, ...rest } = a; return { id, type, ...rest }; }),
-  });
+  };
+  if (spec.calibrations && spec.calibrations.length) out.calibrations = clone(spec.calibrations);
+  return roundDeep(out);
 }
 function serializeProject() {
   const isMulti = PROJ.isBundle || PROJ.figures.length > 1;
@@ -319,7 +418,10 @@ function texRuns(src, level = 0, upright = false, accent = '', out = [], keepSpa
 
 /* ---------------------------------------------------------------- rich text layout */
 const MCTX = document.createElement('canvas').getContext('2d');
-const fontStr = (size, bold, italic, family) => `${italic ? 'italic ' : ''}${bold ? 700 : 400} ${size}px ${FONT_STACK[family] || family || FONT_STACK.Times}`;
+const fontStr = (size, bold, italic, family) => {
+  const fam = FONT_STACK[family] || (family ? (/[,'"]/.test(family) ? family : `"${family}", ${TIMES_FALLBACK}`) : FONT_STACK.Times);
+  return `${italic ? 'italic ' : ''}${bold ? 700 : 400} ${size}px ${fam}`;
+};
 
 function parseSegs(text) {
   const out = []; const s = String(text ?? '').replace(/\\\$/g, '\u0000');
@@ -426,6 +528,347 @@ function calloutMetrics(ctx, a, s) {
   const pad = (a.boxEnabled ? a.boxPadding : 0) * s;
   return { lay, pad, bw: lay.w + 2 * pad, bh: lay.h + 2 * pad };
 }
+/* =====================================================================
+   Data parser (Tecplot ASCII / CSV / TSV) & safe array formula evaluator
+   ===================================================================== */
+const DATA = new Map(); // name -> { name, title, zones: [{ name, vars: [], cols: {} }], origin }
+
+function parseDataFile(text, fileName = 'data.dat') {
+  const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  let title = '', fileVars = null;
+  const zones = [];
+  let cur = null, mode = 'POINT', ijk = null;
+
+  const splitNames = s => {
+    const out = [], re = /"([^"]*)"|'([^']*)'|([^\s,]+)/g;
+    let m; while ((m = re.exec(s))) out.push(m[1] ?? m[2] ?? m[3]);
+    return out;
+  };
+  const startZone = (zName, vars) => {
+    const vList = (vars && vars.length ? vars : ['X', 'Y']).map(String);
+    const z = { name: zName || `Zone ${zones.length + 1}`, vars: vList, cols: Object.fromEntries(vList.map(v => [v, []])), _raw: [] };
+    zones.push(z); cur = z;
+  };
+  const flushZone = z => {
+    if (!z || !z._raw.length) return;
+    const nv = z.vars.length;
+    if (z._block) {
+      const n = z._ijk || Math.floor(z._raw.length / nv);
+      for (let v = 0; v < nv; v++) z.cols[z.vars[v]] = z._raw.slice(v * n, (v + 1) * n);
+    } else {
+      for (let i = 0; i + nv <= z._raw.length; i += nv)
+        for (let v = 0; v < nv; v++) z.cols[z.vars[v]].push(z._raw[i + v]);
+    }
+    delete z._raw; delete z._block; delete z._ijk;
+  };
+
+  let inVars = false, varBuf = '';
+  for (let idx = 0; idx < lines.length; idx++) {
+    const raw = lines[idx].trim();
+    if (!raw || raw.startsWith('#') || raw.startsWith('!')) continue;
+    if (inVars) {
+      if (/^(ZONE|TITLE|DATASETAUXDATA|GEOMETRY|TEXT)\b/i.test(raw) || /^[\s,+\-]*(?:\d|\.\d)/.test(raw)) {
+        fileVars = splitNames(varBuf); inVars = false;
+      } else { varBuf += ' ' + raw; continue; }
+    }
+    if (/^TITLE\s*=/i.test(raw)) { title = raw.replace(/^TITLE\s*=\s*/i, '').replace(/^["']|["']$/g, ''); continue; }
+    if (/^VARIABLES\s*=/i.test(raw)) {
+      varBuf = raw.replace(/^VARIABLES\s*=\s*/i, '');
+      const next = lines[idx + 1] ? lines[idx + 1].trim() : '';
+      if (/^["']/.test(next) && !/^(ZONE|TITLE)\b/i.test(next)) { inVars = true; continue; }
+      fileVars = splitNames(varBuf); continue;
+    }
+    if (/^ZONE\b/i.test(raw)) {
+      flushZone(cur);
+      const tm = raw.match(/\bT\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/i);
+      const zName = tm ? (tm[1] ?? tm[2] ?? tm[3]) : `Zone ${zones.length + 1}`;
+      const pm = raw.match(/\b(?:DATAPACKING|F)\s*=\s*(POINT|BLOCK)/i);
+      mode = pm ? pm[1].toUpperCase() : 'POINT';
+      const im = raw.match(/\bI\s*=\s*(\d+)/i), jm = raw.match(/\bJ\s*=\s*(\d+)/i), km = raw.match(/\bK\s*=\s*(\d+)/i);
+      ijk = im ? (+im[1]) * (jm ? +jm[1] : 1) * (km ? +km[1] : 1) : null;
+      startZone(zName, fileVars);
+      cur._block = mode === 'BLOCK'; cur._ijk = ijk;
+      continue;
+    }
+    if (/^(STRANDID|SOLUTIONTIME|I|J|K|ZONETYPE|DATAPACKING|DT|F|AUXDATA|VARLOCATION|PASSIVEVARLIST|SHAREVARFROMZONE|NV|N|E|ET|NODES|ELEMENTS)\s*=/i.test(raw)) {
+      const pm = raw.match(/\b(?:DATAPACKING|F)\s*=\s*(POINT|BLOCK)/i);
+      if (pm && cur) cur._block = pm[1].toUpperCase() === 'BLOCK';
+      const im = raw.match(/\bI\s*=\s*(\d+)/i), jm = raw.match(/\bJ\s*=\s*(\d+)/i), km = raw.match(/\bK\s*=\s*(\d+)/i);
+      if (im && cur) cur._ijk = (+im[1]) * (jm ? +jm[1] : 1) * (km ? +km[1] : 1);
+      continue;
+    }
+    const toks = raw.split(/[\s,;]+/).filter(Boolean);
+    const nums = toks.map(Number);
+    if (nums.every(n => isFinite(n))) {
+      if (!cur) startZone('Zone 1', fileVars || toks.map((_, i) => `col${i + 1}`));
+      cur._raw.push(...nums);
+    } else if (!fileVars && !cur) {
+      fileVars = toks.map(t => t.replace(/^["']|["']$/g, ''));
+    }
+  }
+  flushZone(cur);
+  for (const z of zones) { delete z._raw; delete z._block; delete z._ijk; }
+  return { name: fileName, title, zones };
+}
+
+function sanitizeVarName(s) {
+  return String(s).replace(/\+/g, 'plus').replace(/-/g, '_').replace(/[^\w$]+/g, '_').replace(/^(\d)/, '_$1').replace(/_+/g, '_').replace(/^_|_$/g, '') || 'v';
+}
+
+function evalFormula(script, baseVars = {}) {
+  const env = {};
+  const exact = {};
+  for (const [k, v] of Object.entries(baseVars)) {
+    exact[k] = v;
+    env[k] = v;
+    const sk = sanitizeVarName(k);
+    if (!(sk in env)) env[sk] = v;
+  }
+  const consts = { pi: Math.PI, e: Math.E };
+  const mapBin = (a, b, fn) => {
+    const aArr = Array.isArray(a), bArr = Array.isArray(b);
+    if (!aArr && !bArr) return fn(a, b);
+    if (aArr && bArr) {
+      if (a.length === 1 && b.length > 1) return b.map(v => fn(a[0], v));
+      if (b.length === 1 && a.length > 1) return a.map(v => fn(v, b[0]));
+      const n = Math.min(a.length, b.length), out = new Array(n);
+      for (let i = 0; i < n; i++) out[i] = fn(a[i], b[i]);
+      return out;
+    }
+    return aArr ? a.map(v => fn(v, b)) : b.map(v => fn(a, v));
+  };
+  const mapUn = (a, fn) => Array.isArray(a) ? a.map(fn) : fn(a);
+  const fns = {
+    linspace: (a, b, n = 50) => {
+      n = Math.max(2, Math.round(n));
+      return Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+    },
+    logspace: (a, b, n = 50) => {
+      n = Math.max(2, Math.round(n));
+      return Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
+    },
+    arange: (a, b, st = 1) => {
+      const out = []; if (!st) return out;
+      for (let x = a; st > 0 ? x < b - 1e-12 : x > b + 1e-12; x += st) { out.push(x); if (out.length > 50000) break; }
+      return out;
+    },
+    sin: x => mapUn(x, Math.sin), cos: x => mapUn(x, Math.cos), tan: x => mapUn(x, Math.tan),
+    asin: x => mapUn(x, Math.asin), acos: x => mapUn(x, Math.acos), atan: x => mapUn(x, Math.atan),
+    exp: x => mapUn(x, Math.exp), log: x => mapUn(x, Math.log), log10: x => mapUn(x, Math.log10), log2: x => mapUn(x, Math.log2),
+    sqrt: x => mapUn(x, Math.sqrt), abs: x => mapUn(x, Math.abs), pow: (a, b) => mapBin(a, b, (x, y) => x ** y),
+    min: x => Array.isArray(x) ? Math.min(...x) : x, max: x => Array.isArray(x) ? Math.max(...x) : x,
+    sum: x => Array.isArray(x) ? x.reduce((s, v) => s + v, 0) : x,
+    mean: x => Array.isArray(x) && x.length ? x.reduce((s, v) => s + v, 0) / x.length : x,
+    len: x => Array.isArray(x) ? x.length : 1,
+    v: name => { if (!(name in exact)) throw new Error(`Unknown variable "${name}"`); return exact[name]; },
+  };
+  const tok = src => {
+    const out = []; let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '#' || c === '%' || (c === '/' && src[i + 1] === '/')) { while (i < src.length && src[i] !== '\n') i++; continue; }
+      if (c === '"' || c === "'") {
+        let j = i + 1; while (j < src.length && src[j] !== c) j++;
+        out.push({ t: 'str', v: src.slice(i + 1, j) }); i = j + 1; continue;
+      }
+      if (c === '{') {
+        const j = src.indexOf('}', i + 1);
+        if (j < 0) throw new Error('Unclosed "{"');
+        out.push({ t: 'id', v: src.slice(i + 1, j).trim() }); i = j + 1; continue;
+      }
+      if (/\d|\.\d/.test(c) || (c === '.' && /\d/.test(src[i + 1]))) {
+        const m = src.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
+        out.push({ t: 'num', v: +m[0] }); i += m[0].length; continue;
+      }
+      if (/[a-zA-Z_$]/.test(c)) {
+        const m = src.slice(i).match(/^[a-zA-Z_$][\w$]*/);
+        out.push({ t: 'id', v: m[0] }); i += m[0].length; continue;
+      }
+      if ('+-*/^()[],;='.includes(c)) { out.push({ t: c, v: c }); i++; continue; }
+      throw new Error(`Unexpected character "${c}"`);
+    }
+    return out;
+  };
+  const parseExpr = (ts, p) => {
+    const peek = () => ts[p.i];
+    const eat = t => { if (!peek() || peek().t !== t) throw new Error(`Expected "${t}"`); return ts[p.i++]; };
+    const parseAdd = () => {
+      let l = parseMul();
+      while (peek() && (peek().t === '+' || peek().t === '-')) { const op = ts[p.i++].t, r = parseMul(); l = mapBin(l, r, op === '+' ? (a, b) => a + b : (a, b) => a - b); }
+      return l;
+    };
+    const parseMul = () => {
+      let l = parsePow();
+      while (peek() && (peek().t === '*' || peek().t === '/')) { const op = ts[p.i++].t, r = parsePow(); l = mapBin(l, r, op === '*' ? (a, b) => a * b : (a, b) => a / b); }
+      return l;
+    };
+    const parsePow = () => {
+      let l = parseUnary();
+      if (peek() && peek().t === '^') { p.i++; const r = parsePow(); l = mapBin(l, r, (a, b) => a ** b); }
+      return l;
+    };
+    const parseUnary = () => {
+      if (peek() && peek().t === '-') { p.i++; return mapUn(parseUnary(), x => -x); }
+      if (peek() && peek().t === '+') { p.i++; return parseUnary(); }
+      return parsePrim();
+    };
+    const parsePrim = () => {
+      const tk = peek(); if (!tk) throw new Error('Unexpected end of expression');
+      if (tk.t === 'num' || tk.t === 'str') { p.i++; return tk.v; }
+      if (tk.t === '(') { p.i++; const v = parseAdd(); eat(')'); return v; }
+      if (tk.t === '[') {
+        p.i++; const arr = [];
+        if (peek() && peek().t !== ']') { arr.push(parseAdd()); while (peek() && peek().t === ',') { p.i++; arr.push(parseAdd()); } }
+        eat(']'); return arr;
+      }
+      if (tk.t === 'id') {
+        p.i++;
+        if (peek() && peek().t === '(') {
+          p.i++; const args = [];
+          if (peek() && peek().t !== ')') { args.push(parseAdd()); while (peek() && peek().t === ',') { p.i++; args.push(parseAdd()); } }
+          eat(')');
+          if (!fns[tk.v]) throw new Error(`Unknown function "${tk.v}"`);
+          return fns[tk.v](...args);
+        }
+        if (tk.v in env) return env[tk.v];
+        if (tk.v in consts) return consts[tk.v];
+        throw new Error(`Unknown variable "${tk.v}"`);
+      }
+      throw new Error(`Unexpected token "${tk.v}"`);
+    };
+    return parseAdd();
+  };
+  try {
+    const computed = {};
+    const stmts = String(script || '').split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+    for (const st of stmts) {
+      const ts = tok(st);
+      if (!ts.length) continue;
+      if (ts.length >= 2 && ts[0].t === 'id' && ts[1].t === '=') {
+        const name = ts[0].v, val = parseExpr(ts, { i: 2 });
+        env[name] = val; exact[name] = val; computed[name] = val;
+      } else {
+        const val = parseExpr(ts, { i: 0 });
+        computed._ = val;
+      }
+    }
+    return { vars: exact, computed, error: null };
+  } catch (err) {
+    return { vars: exact, computed: {}, error: err.message };
+  }
+}
+
+function getCal(calId) {
+  const list = S.calibrations || [];
+  return list.find(c => c.id === calId) || list[0] || null;
+}
+function dataToPx(cal, xVal, yVal, W, H) {
+  if (!cal || !isFinite(xVal) || !isFinite(yVal)) return null;
+  let tx, ty;
+  if (cal.xLog) {
+    if (xVal <= 0 || cal.x1Val <= 0 || cal.x2Val <= 0 || cal.x1Val === cal.x2Val) return null;
+    tx = (Math.log10(xVal) - Math.log10(cal.x1Val)) / (Math.log10(cal.x2Val) - Math.log10(cal.x1Val));
+  } else {
+    if (cal.x1Val === cal.x2Val) return null;
+    tx = (xVal - cal.x1Val) / (cal.x2Val - cal.x1Val);
+  }
+  if (cal.yLog) {
+    if (yVal <= 0 || cal.y1Val <= 0 || cal.y2Val <= 0 || cal.y1Val === cal.y2Val) return null;
+    ty = (Math.log10(yVal) - Math.log10(cal.y1Val)) / (Math.log10(cal.y2Val) - Math.log10(cal.y1Val));
+  } else {
+    if (cal.y1Val === cal.y2Val) return null;
+    ty = (yVal - cal.y1Val) / (cal.y2Val - cal.y1Val);
+  }
+  return { x: (cal.x1Px + tx * (cal.x2Px - cal.x1Px)) * W, y: (cal.y1Px + ty * (cal.y2Px - cal.y1Px)) * H };
+}
+function curveScreenPoints(a, W, H) {
+  const cal = getCal(a.calId);
+  if (!cal || !Array.isArray(a.points)) return [];
+  const out = [];
+  for (const pt of a.points) {
+    const p = dataToPx(cal, pt[0], pt[1], W, H);
+    if (p) out.push(p);
+  }
+  return out;
+}
+
+function drawSymbol(ctx, kind, cx, cy, rx, ry, { rotation = 0, fillColor, fillOpacity = 1, strokeColor, strokeWidth = 1.5 } = {}) {
+  if (rx <= 0 || ry <= 0) return;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (rotation) ctx.rotate(rotation * Math.PI / 180);
+  ctx.beginPath();
+  const poly = (n, a0 = -Math.PI / 2) => {
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (i * 2 * Math.PI) / n;
+      i ? ctx.lineTo(rx * Math.cos(a), ry * Math.sin(a)) : ctx.moveTo(rx * Math.cos(a), ry * Math.sin(a));
+    }
+    ctx.closePath();
+  };
+  switch (kind) {
+    case 'square': { const dx = rx * 0.85, dy = ry * 0.85; ctx.rect(-dx, -dy, dx * 2, dy * 2); break; }
+    case 'diamond': poly(4, -Math.PI / 2); break;
+    case 'triangle-up': poly(3, -Math.PI / 2); break;
+    case 'triangle-down': poly(3, Math.PI / 2); break;
+    case 'triangle-left': poly(3, Math.PI); break;
+    case 'triangle-right': poly(3, 0); break;
+    case 'pentagon': poly(5, -Math.PI / 2); break;
+    case 'hexagon': poly(6, -Math.PI / 2); break;
+    case 'star': {
+      for (let i = 0; i < 10; i++) {
+        const sc = i % 2 ? 0.42 : 1, a = -Math.PI / 2 + (i * Math.PI) / 5;
+        i ? ctx.lineTo(rx * sc * Math.cos(a), ry * sc * Math.sin(a)) : ctx.moveTo(rx * sc * Math.cos(a), ry * sc * Math.sin(a));
+      }
+      ctx.closePath(); break;
+    }
+    case 'plus': ctx.moveTo(-rx, 0); ctx.lineTo(rx, 0); ctx.moveTo(0, -ry); ctx.lineTo(0, ry); break;
+    case 'cross': { const dx = rx * 0.78, dy = ry * 0.78; ctx.moveTo(-dx, -dy); ctx.lineTo(dx, dy); ctx.moveTo(dx, -dy); ctx.lineTo(-dx, dy); break; }
+    case 'asterisk': {
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 3;
+        ctx.moveTo(rx * Math.cos(a), ry * Math.sin(a)); ctx.lineTo(-rx * Math.cos(a), -ry * Math.sin(a));
+      }
+      break;
+    }
+    case 'paren-left': case 'paren-right': {
+      const d = kind === 'paren-left' ? 1 : -1;
+      ctx.moveTo(0.45 * d * rx, -ry); ctx.quadraticCurveTo(-0.45 * d * rx, 0, 0.45 * d * rx, ry);
+      break;
+    }
+    case 'bracket-left': case 'bracket-right': {
+      const d = kind === 'bracket-left' ? 1 : -1;
+      ctx.moveTo(0.42 * d * rx, -ry); ctx.lineTo(-0.35 * d * rx, -ry); ctx.lineTo(-0.35 * d * rx, ry); ctx.lineTo(0.42 * d * rx, ry);
+      break;
+    }
+    case 'brace-left': case 'brace-right': {
+      const d = kind === 'brace-left' ? 1 : -1;
+      ctx.moveTo(0.45 * d * rx, -ry);
+      ctx.bezierCurveTo(0, -ry, 0, -0.6 * ry, 0, -0.35 * ry);
+      ctx.bezierCurveTo(0, -0.1 * ry, -0.25 * d * rx, 0, -0.48 * d * rx, 0);
+      ctx.bezierCurveTo(-0.25 * d * rx, 0, 0, 0.1 * ry, 0, 0.35 * ry);
+      ctx.bezierCurveTo(0, 0.6 * ry, 0, ry, 0.45 * d * rx, ry);
+      break;
+    }
+    case 'angle-left': case 'angle-right': {
+      const d = kind === 'angle-left' ? 1 : -1;
+      ctx.moveTo(0.4 * d * rx, -ry); ctx.lineTo(-0.4 * d * rx, 0); ctx.lineTo(0.4 * d * rx, ry);
+      break;
+    }
+    default: ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); break;
+  }
+  const open = OPEN_SYMBOLS.has(kind);
+  const op = clamp(fillOpacity ?? 1, 0, 1);
+  if (!open && op > 0 && !isTransparent(fillColor)) {
+    ctx.save(); ctx.globalAlpha *= op; ctx.fillStyle = fillColor; ctx.fill(); ctx.restore();
+  }
+  const sc = !isTransparent(strokeColor) ? strokeColor : (open && !isTransparent(fillColor) ? fillColor : null);
+  const sw = open ? Math.max(1, strokeWidth) : strokeWidth;
+  if (sw > 0 && sc) {
+    ctx.strokeStyle = sc; ctx.lineWidth = sw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.setLineDash([]); ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawAnn(ctx, a, L, s) {
   const W = L.width * s, H = L.height * s;
   ctx.save();
@@ -447,8 +890,18 @@ function drawAnn(ctx, a, L, s) {
       ctx.setLineDash([]); ctx.fillStyle = a.color; ctx.lineWidth = Math.min(lw, a.headSize * s * 0.15);
       ctx.beginPath(); ctx.moveTo(...head[0]); ctx.lineTo(...head[1]); ctx.lineTo(...head[2]); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
+    if (a.type === 'swatch' && a.marker && a.marker !== 'none') {
+      const mr = ((a.markerSize || 9) * s) / 2;
+      drawSymbol(ctx, a.marker, (X1 + X2) / 2, (Y1 + Y2) / 2, mr, mr, {
+        fillColor: a.markerFill || a.color, strokeColor: a.color, strokeWidth: Math.max(1, a.width * 0.75) * s,
+      });
+    }
   } else if (a.type === 'callout') {
     const m = calloutMetrics(ctx, a, s), X = a.x * W, Y = a.y * H;
+    if (a.rotation) {
+      const cx = X + m.bw / 2, cy = Y + m.bh / 2;
+      ctx.translate(cx, cy); ctx.rotate(a.rotation * Math.PI / 180); ctx.translate(-cx, -cy);
+    }
     if (a.boxEnabled) {
       rrect(ctx, X, Y, m.bw, m.bh, a.boxRadius * s);
       if (!isTransparent(a.boxColor)) { ctx.fillStyle = a.boxColor; ctx.fill(); }
@@ -475,6 +928,44 @@ function drawAnn(ctx, a, L, s) {
     }
     if (a.strokeWidth > 0 && !isTransparent(a.strokeColor)) {
       ctx.strokeStyle = a.strokeColor; ctx.lineWidth = a.strokeWidth * s; setDash(ctx, a.dash, a.strokeWidth * s); ctx.stroke();
+    }
+  } else if (a.type === 'symbol') {
+    const rx = ((a.size || 14) * s) / 2, ry = ((a.height || a.size || 14) * s) / 2;
+    drawSymbol(ctx, a.symbol, a.x * W, a.y * H, rx, ry, {
+      rotation: a.rotation, fillColor: a.fillColor, fillOpacity: a.fillOpacity,
+      strokeColor: a.strokeColor, strokeWidth: (a.strokeWidth ?? 1.5) * s,
+    });
+  } else if (a.type === 'curve') {
+    const cal = getCal(a.calId), pts = curveScreenPoints(a, W, H);
+    if (cal && pts.length) {
+      ctx.save();
+      if (a.clip && cal.clip) {
+        const x0 = Math.min(cal.x1Px, cal.x2Px) * W, y0 = Math.min(cal.y1Px, cal.y2Px) * H;
+        const cw = Math.abs(cal.x2Px - cal.x1Px) * W, ch = Math.abs(cal.y2Px - cal.y1Px) * H;
+        if (cw > 0 && ch > 0) { ctx.beginPath(); ctx.rect(x0, y0, cw, ch); ctx.clip(); }
+      }
+      if (a.lineEnabled && a.width > 0 && !isTransparent(a.color) && pts.length > 1) {
+        ctx.strokeStyle = a.color; ctx.lineWidth = a.width * s; setDash(ctx, a.dash, a.width * s);
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+      }
+      if (a.marker && a.marker !== 'none') {
+        const mr = ((a.markerSize || 7) * s) / 2;
+        const mOpts = { fillColor: a.markerFill || a.color, strokeColor: a.markerStroke || a.color, strokeWidth: (a.markerStrokeWidth ?? 1) * s };
+        let idxs = [];
+        if (a.markerCount > 0 && pts.length > 1) {
+          const n = Math.min(pts.length, Math.round(a.markerCount)), seen = new Set();
+          for (let k = 0; k < n; k++) {
+            const idx = n === 1 ? 0 : Math.round(k * (pts.length - 1) / (n - 1));
+            if (!seen.has(idx)) { seen.add(idx); idxs.push(idx); }
+          }
+        } else {
+          const st = Math.max(1, Math.round(a.markerEvery || 1));
+          for (let i = 0; i < pts.length; i += st) idxs.push(i);
+        }
+        for (const i of idxs) drawSymbol(ctx, a.marker, pts[i].x, pts[i].y, mr, mr, mOpts);
+      }
+      ctx.restore();
     }
   }
   ctx.restore();
@@ -514,13 +1005,38 @@ function drawFigure(ctx, spec, s, editor) {
 }
 
 /* ---------------------------------------------------------------- geometry of annotations (figure px, scale 1) */
+function calloutBox(a) {
+  const W = S.layout.width, H = S.layout.height, m = calloutMetrics(MCTX, a, 1);
+  const x0 = a.x * W, y0 = a.y * H, bw = m.bw, bh = m.bh;
+  return { x0, y0, bw, bh, cx: x0 + bw / 2, cy: y0 + bh / 2, rad: (a.rotation || 0) * Math.PI / 180 };
+}
 function annBoxPx(a) {
   const W = S.layout.width, H = S.layout.height;
   switch (a.type) {
     case 'arrow': case 'swatch':
       return { x0: Math.min(a.x1, a.x2) * W, y0: Math.min(a.y1, a.y2) * H, x1: Math.max(a.x1, a.x2) * W, y1: Math.max(a.y1, a.y2) * H };
-    case 'callout': { const m = calloutMetrics(MCTX, a, 1); return { x0: a.x * W, y0: a.y * H, x1: a.x * W + m.bw, y1: a.y * H + m.bh }; }
+    case 'callout': {
+      const c = calloutBox(a);
+      if (!c.rad) return { x0: c.x0, y0: c.y0, x1: c.x0 + c.bw, y1: c.y0 + c.bh };
+      const hw = c.bw / 2, hh = c.bh / 2, ac = Math.abs(Math.cos(c.rad)), as = Math.abs(Math.sin(c.rad));
+      const rx = hw * ac + hh * as, ry = hw * as + hh * ac;
+      return { x0: c.cx - rx, y0: c.cy - ry, x1: c.cx + rx, y1: c.cy + ry };
+    }
     case 'badge': case 'shape': return { x0: a.x * W, y0: a.y * H, x1: (a.x + a.w) * W, y1: (a.y + a.h) * H };
+    case 'symbol': {
+      const rx = Math.max(4, (a.size || 14) / 2), ry = Math.max(4, (a.height || a.size || 14) / 2);
+      const cx = a.x * W, cy = a.y * H, rad = (a.rotation || 0) * Math.PI / 180;
+      const ac = Math.abs(Math.cos(rad)), as = Math.abs(Math.sin(rad));
+      const bx = rx * ac + ry * as, by = rx * as + ry * ac;
+      return { x0: cx - bx, y0: cy - by, x1: cx + bx, y1: cy + by };
+    }
+    case 'curve': {
+      const pts = curveScreenPoints(a, W, H);
+      if (!pts.length) return { x0: 0, y0: 0, x1: 0, y1: 0 };
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of pts) { if (p.x < x0) x0 = p.x; if (p.y < y0) y0 = p.y; if (p.x > x1) x1 = p.x; if (p.y > y1) y1 = p.y; }
+      return { x0, y0, x1, y1 };
+    }
   }
 }
 function annBoxN(a) { const b = annBoxPx(a), W = S.layout.width, H = S.layout.height; return { x0: b.x0 / W, y0: b.y0 / H, x1: b.x1 / W, y1: b.y1 / H }; }
@@ -537,6 +1053,24 @@ function hitAnn(a, p, tol) {
     const rx = (a.w * W) / 2 + tol, ry = (a.h * H) / 2 + tol, cx = (a.x + a.w / 2) * W, cy = (a.y + a.h / 2) * H;
     return rx > 0 && ry > 0 && ((p.x - cx) / rx) ** 2 + ((p.y - cy) / ry) ** 2 <= 1;
   }
+  if (a.type === 'callout' && a.rotation) {
+    const c = calloutBox(a), dx = p.x - c.cx, dy = p.y - c.cy;
+    const lx = dx * Math.cos(-c.rad) - dy * Math.sin(-c.rad), ly = dx * Math.sin(-c.rad) + dy * Math.cos(-c.rad);
+    return Math.abs(lx) <= c.bw / 2 + tol && Math.abs(ly) <= c.bh / 2 + tol;
+  }
+  if (a.type === 'symbol' && a.rotation) {
+    const cx = a.x * W, cy = a.y * H, rad = -(a.rotation * Math.PI / 180), dx = p.x - cx, dy = p.y - cy;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    return Math.abs(lx) <= Math.max(4, (a.size || 14) / 2) + tol && Math.abs(ly) <= Math.max(4, (a.height || a.size || 14) / 2) + tol;
+  }
+  if (a.type === 'curve') {
+    const pts = curveScreenPoints(a, W, H), t = tol + Math.max(a.width || 2, (a.markerSize || 6) / 2);
+    for (let i = 0; i < pts.length; i++) {
+      if (Math.hypot(p.x - pts[i].x, p.y - pts[i].y) <= t) return true;
+      if (i > 0 && a.lineEnabled && segDist(p, pts[i - 1], pts[i]) <= t) return true;
+    }
+    return false;
+  }
   const b = annBoxPx(a); return p.x >= b.x0 - tol && p.x <= b.x1 + tol && p.y >= b.y0 - tol && p.y <= b.y1 + tol;
 }
 function hitTest(p, tol) { for (let i = S.annotations.length - 1; i >= 0; i--) if (hitAnn(S.annotations[i], p, tol)) return S.annotations[i]; return null; }
@@ -544,9 +1078,18 @@ function handlesOf(a) {
   const W = S.layout.width, H = S.layout.height;
   if (a.type === 'arrow' || a.type === 'swatch') return [{ h: 'p1', x: a.x1 * W, y: a.y1 * H }, { h: 'p2', x: a.x2 * W, y: a.y2 * H }];
   if (a.type === 'badge' || a.type === 'shape') return [{ h: 'br', x: (a.x + a.w) * W, y: (a.y + a.h) * H }];
+  if (a.type === 'symbol') {
+    const rx = (a.size || 14) / 2, ry = (a.height || a.size || 14) / 2, rad = (a.rotation || 0) * Math.PI / 180;
+    return [{ h: 'br', x: a.x * W + rx * Math.cos(rad) - ry * Math.sin(rad), y: a.y * H + rx * Math.sin(rad) + ry * Math.cos(rad) }];
+  }
+  if (a.type === 'callout') {
+    const c = calloutBox(a), off = c.bh / 2 + 20 / zoom;
+    return [{ h: 'rot', x: c.cx + Math.sin(c.rad) * off, y: c.cy - Math.cos(c.rad) * off, tx: c.cx + Math.sin(c.rad) * (c.bh / 2 + 4 / zoom), ty: c.cy - Math.cos(c.rad) * (c.bh / 2 + 4 / zoom) }];
+  }
   return [];
 }
 function translate(a, dx, dy) {
+  if (a.type === 'curve') return;
   if (a.type === 'arrow' || a.type === 'swatch') { a.x1 += dx; a.x2 += dx; a.y1 += dy; a.y2 += dy; }
   else { a.x += dx; a.y += dy; }
 }
@@ -609,16 +1152,67 @@ function renderEditor() {
   drawOverlay(cctx, s, dpr);
   $('#zoomLbl').textContent = Math.round(zoom * 100) + '%';
 }
+function drawLoupe(ctx, px, cx, cy, badgeHex = null) {
+  const N = 21, cell = 11 * px, sz = N * cell, half = Math.floor(N / 2);
+  const lx = cx + sz + 18 * px < canvas.width ? cx + 16 * px : Math.max(6 * px, cx - sz - 16 * px);
+  const ly = cy - sz - 24 * px > 6 * px ? cy - sz - 16 * px : Math.min(canvas.height - sz - 26 * px, cy + 16 * px);
+  ctx.save();
+  ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5 * px;
+  rrect(ctx, lx - 2 * px, ly - 2 * px, sz + 4 * px, sz + 4 * px, 6 * px); ctx.fill(); ctx.stroke();
+  ctx.save(); rrect(ctx, lx, ly, sz, sz, 4 * px); ctx.clip();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(canvas, cx - half, cy - half, N, N, lx, ly, sz, sz);
+  const mid = lx + (half + 0.5) * cell, midY = ly + (half + 0.5) * cell;
+  ctx.strokeStyle = 'rgba(56,189,248,.55)'; ctx.lineWidth = px;
+  ctx.beginPath(); ctx.moveTo(mid, ly); ctx.lineTo(mid, ly + sz); ctx.moveTo(lx, midY); ctx.lineTo(lx + sz, midY); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = px;
+  ctx.strokeRect(lx + half * cell, ly + half * cell, cell, cell);
+  ctx.strokeStyle = 'rgba(15,23,42,.9)';
+  ctx.strokeRect(lx + half * cell + px, ly + half * cell + px, cell - 2 * px, cell - 2 * px);
+  ctx.restore();
+  if (badgeHex) {
+    ctx.font = `600 ${11 * px}px "JetBrains Mono", monospace`;
+    const tw = ctx.measureText(badgeHex).width + 22 * px, ph = 20 * px, py = ly + sz + 4 * px;
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = px;
+    rrect(ctx, lx, py, tw, ph, 4 * px); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = badgeHex; ctx.fillRect(lx + 5 * px, py + 5 * px, 10 * px, 10 * px);
+    ctx.fillStyle = '#f1f5f9'; ctx.textBaseline = 'middle'; ctx.fillText(badgeHex, lx + 19 * px, py + ph / 2);
+  }
+  ctx.restore();
+}
+function calPtPos(cal, k) {
+  if (k === 'x1') return { x: cal.x1Px, y: cal.x1Py ?? cal.y1Px };
+  if (k === 'x2') return { x: cal.x2Px, y: cal.x2Py ?? cal.y1Px };
+  if (k === 'y1') return { x: cal.y1PxX ?? cal.x1Px, y: cal.y1Px };
+  return { x: cal.y2PxX ?? cal.x1Px, y: cal.y2Px };
+}
+function setCalPtPos(cal, k, nx, ny) {
+  nx = clamp(+nx.toFixed(5), 0, 1); ny = clamp(+ny.toFixed(5), 0, 1);
+  if (!cal._placed) cal._placed = { x1: true, x2: true, y1: true, y2: true };
+  cal._placed[k] = true;
+  if (k === 'x1') { cal.x1Px = nx; cal.x1Py = ny; }
+  else if (k === 'x2') { cal.x2Px = nx; cal.x2Py = ny; }
+  else if (k === 'y1') { cal.y1PxX = nx; cal.y1Px = ny; }
+  else { cal.y2PxX = nx; cal.y2Px = ny; }
+}
 function drawOverlay(ctx, s, dpr) {
   ctx.save();
   const px = dpr; // one screen pixel
   const items = selected();
   for (const a of S.annotations) {
     const isSel = sel.has(a.id); if (!isSel && a.id !== hoverId) continue;
-    const b = annBoxPx(a), pad = 4 / zoom;
+    const pad = 4 / zoom;
     ctx.strokeStyle = isSel ? '#38bdf8' : 'rgba(56,189,248,.55)'; ctx.lineWidth = 1.25 * px;
     ctx.setLineDash(isSel ? [5 * px, 3 * px] : [2 * px, 3 * px]);
-    ctx.strokeRect((b.x0 - pad) * s, (b.y0 - pad) * s, (b.x1 - b.x0 + 2 * pad) * s, (b.y1 - b.y0 + 2 * pad) * s);
+    if (a.type === 'callout' && a.rotation) {
+      const c = calloutBox(a);
+      ctx.save(); ctx.translate(c.cx * s, c.cy * s); ctx.rotate(c.rad);
+      ctx.strokeRect((-c.bw / 2 - pad) * s, (-c.bh / 2 - pad) * s, (c.bw + 2 * pad) * s, (c.bh + 2 * pad) * s);
+      ctx.restore();
+    } else {
+      const b = annBoxPx(a);
+      ctx.strokeRect((b.x0 - pad) * s, (b.y0 - pad) * s, (b.x1 - b.x0 + 2 * pad) * s, (b.y1 - b.y0 + 2 * pad) * s);
+    }
   }
   if (items.length > 1) {
     const bs = items.map(annBoxPx);
@@ -630,6 +1224,10 @@ function drawOverlay(ctx, s, dpr) {
   if (items.length === 1) {
     ctx.setLineDash([]);
     for (const hd of handlesOf(items[0])) {
+      if (hd.h === 'rot') {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.25 * px;
+        ctx.beginPath(); ctx.moveTo(hd.tx * s, hd.ty * s); ctx.lineTo(hd.x * s, hd.y * s); ctx.stroke();
+      }
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2 * px;
       ctx.beginPath();
       if (hd.h === 'br') ctx.rect(hd.x * s - 5 * px, hd.y * s - 5 * px, 10 * px, 10 * px);
@@ -643,30 +1241,51 @@ function drawOverlay(ctx, s, dpr) {
     ctx.fillRect(r.x0 * s, r.y0 * s, (r.x1 - r.x0) * s, (r.y1 - r.y0) * s);
     ctx.strokeRect(r.x0 * s, r.y0 * s, (r.x1 - r.x0) * s, (r.y1 - r.y0) * s);
   }
-  if (pickColor && pickColor.cx != null) {
-    const cx = pickColor.cx, cy = pickColor.cy, N = 9, cell = 9 * px, sz = N * cell, half = Math.floor(N / 2);
-    const lx = cx + sz + 18 * px < canvas.width ? cx + 16 * px : Math.max(6 * px, cx - sz - 16 * px);
-    const ly = cy - sz - 24 * px > 6 * px ? cy - sz - 16 * px : Math.min(canvas.height - sz - 26 * px, cy + 16 * px);
-    ctx.save();
-    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5 * px;
-    rrect(ctx, lx - 2 * px, ly - 2 * px, sz + 4 * px, sz + 4 * px, 6 * px); ctx.fill(); ctx.stroke();
-    ctx.save(); rrect(ctx, lx, ly, sz, sz, 4 * px); ctx.clip();
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(canvas, cx - half, cy - half, N, N, lx, ly, sz, sz);
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = px;
-    ctx.strokeRect(lx + half * cell, ly + half * cell, cell, cell);
-    ctx.strokeStyle = 'rgba(15,23,42,.85)';
-    ctx.strokeRect(lx + half * cell + px, ly + half * cell + px, cell - 2 * px, cell - 2 * px);
-    ctx.restore();
-    if (pickColor.hex) {
-      ctx.font = `600 ${11 * px}px "JetBrains Mono", monospace`;
-      const tw = ctx.measureText(pickColor.hex).width + 22 * px, ph = 20 * px, py = ly + sz + 4 * px;
-      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = px;
-      rrect(ctx, lx, py, tw, ph, 4 * px); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = pickColor.hex; ctx.fillRect(lx + 5 * px, py + 5 * px, 10 * px, 10 * px);
-      ctx.fillStyle = '#f1f5f9'; ctx.textBaseline = 'middle'; ctx.fillText(pickColor.hex, lx + 19 * px, py + ph / 2);
+  if (pickColor && pickColor.cx != null) drawLoupe(ctx, px, pickColor.cx, pickColor.cy, pickColor.hex);
+  if (calPick || ($('#pane-data') && $('#pane-data').classList.contains('active'))) {
+    const cal = getCal(activeCalId);
+    if (cal) {
+      const W = S.layout.width, H = S.layout.height, pl = cal._placed || { x1: true, x2: true, y1: true, y2: true };
+      if (calPick && calHover) {
+        drawLoupe(ctx, px, Math.round(calHover.x / W * canvas.width), Math.round(calHover.y / H * canvas.height));
+      } else if (!cal.locked && calShowLoupe && activeCalPt && pl[activeCalPt]) {
+        const pt = calPtPos(cal, activeCalPt);
+        drawLoupe(ctx, px, Math.round(pt.x * canvas.width), Math.round(pt.y * canvas.height));
+      }
+      ctx.save();
+      const drawAxisLine = (kA, kB, col) => {
+        if (!pl[kA] || !pl[kB]) return;
+        const a = calPtPos(cal, kA), b = calPtPos(cal, kB);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.5 * px; ctx.setLineDash([4 * px, 3 * px]);
+        ctx.beginPath(); ctx.moveTo(a.x * W * s, a.y * H * s); ctx.lineTo(b.x * W * s, b.y * H * s); ctx.stroke();
+      };
+      drawAxisLine('x1', 'x2', 'rgba(56,189,248,.8)');
+      drawAxisLine('y1', 'y2', 'rgba(251,113,133,.8)');
+      ctx.setLineDash([]);
+      const pts = [['x1', 'X₁', '#38bdf8'], ['x2', 'X₂', '#38bdf8'], ['y1', 'Y₁', '#fb7185'], ['y2', 'Y₂', '#fb7185']];
+      ctx.font = `700 ${10 * px}px "JetBrains Mono", monospace`;
+      for (const [k, lbl, col] of pts) {
+        if (!pl[k]) continue;
+        const pt = calPtPos(cal, k), cx = pt.x * W * s, cy = pt.y * H * s, act = !cal.locked && activeCalPt === k;
+        const drawCol = act ? '#22c55e' : col;
+        ctx.save();
+        ctx.strokeStyle = drawCol; ctx.lineWidth = (act ? 3 : 2.2) * px;
+        ctx.beginPath(); ctx.moveTo(cx - 9 * px, cy); ctx.lineTo(cx + 9 * px, cy); ctx.moveTo(cx, cy - 9 * px); ctx.lineTo(cx, cy + 9 * px); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, (act ? 8 : 5.5) * px, 0, Math.PI * 2);
+        if (act) { ctx.fillStyle = 'rgba(34,197,94,.20)'; ctx.fill(); }
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(cx + 9 * px, cy - 17 * px, 20 * px, 13 * px);
+        ctx.fillStyle = drawCol; ctx.fillText(lbl, cx + 11 * px, cy - 7 * px);
+        ctx.restore();
+      }
+      ctx.restore();
+      if (calPick && calHover) {
+        const hx = calHover.x * s, hy = calHover.y * s;
+        ctx.save(); ctx.strokeStyle = 'rgba(56,189,248,.45)'; ctx.lineWidth = px; ctx.setLineDash([3 * px, 3 * px]);
+        ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, canvas.height); ctx.moveTo(0, hy); ctx.lineTo(canvas.width, hy); ctx.stroke();
+        ctx.restore();
+      }
     }
-    ctx.restore();
   }
   ctx.restore();
 }
@@ -698,6 +1317,58 @@ const pxTol = () => 6 / (canvas.getBoundingClientRect().width / S.layout.width);
 
 canvas.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
+  if (calPick) {
+    e.preventDefault();
+    const p = toFig(e), W = S.layout.width, H = S.layout.height;
+    const cal = getCal(calPick.calId);
+    if (cal) {
+      pushHistory();
+      const k = calPick.keys[calPick.idx];
+      setCalPtPos(cal, k, p.x / W, p.y / H);
+      activeCalPt = k; // keep ←↑→↓ on the point just placed
+      calShowLoupe = true;
+      calPick.idx++;
+      if (calPick.idx >= calPick.keys.length) {
+        stopCalPick();
+        toast('All 4 points placed — ←↑→↓ to nudge or enter values', 'ok');
+        const inp = $(`#calBody [data-cal-val="${calPick ? '' : 'x1Val'}"]`);
+        if (inp && calPick === null) setTimeout(() => { const el = $('#calBody [data-cal-val="x1Val"]'); el && el.focus(); el && el.select(); }, 30);
+      } else {
+        const nk = calPick.keys[calPick.idx];
+        calNextPt = nk;
+        toast(`Placed ${k.toUpperCase()} (←↑→↓ nudges ${k.toUpperCase()}) · Next click: ${nk.toUpperCase()}`);
+      }
+      onStateChanged(); renderCalUI();
+    } else stopCalPick();
+    return;
+  }
+  if ($('#pane-data') && $('#pane-data').classList.contains('active')) {
+    const cal = ensureDefaultCal(), p = toFig(e), tol = pxTol() * 1.6, W = S.layout.width, H = S.layout.height;
+    if (!cal.locked) {
+      const pl = cal._placed || {};
+      for (const k of ['x1', 'x2', 'y1', 'y2']) {
+        if (!pl[k]) continue;
+        const pt = calPtPos(cal, k);
+        if (Math.hypot(pt.x * W - p.x, pt.y * H - p.y) <= tol) {
+          pushHistory(); activeCalPt = k; calShowLoupe = true;
+          drag = { mode: 'cal', calId: cal.id, key: k };
+          renderCalUI(); requestRender(); return;
+        }
+      }
+      if (!hitTest(p, pxTol())) {
+        e.preventDefault(); pushHistory();
+        const order = ['x1', 'x2', 'y1', 'y2'];
+        const k = calNextPt || 'x1';
+        setCalPtPos(cal, k, p.x / W, p.y / H);
+        activeCalPt = k;
+        calNextPt = order[(order.indexOf(k) + 1) % 4];
+        calShowLoupe = true;
+        onStateChanged(); renderCalUI();
+        toast(`Placed ${k.toUpperCase()} (←↑→↓ nudges ${k.toUpperCase()}) · Next click: ${calNextPt.toUpperCase()}`, 'ok');
+        return;
+      }
+    }
+  }
   if (pickColor) {
     e.preventDefault();
     const hex = sampleCanvasHex(e);
@@ -741,6 +1412,13 @@ canvas.addEventListener('pointerdown', e => {
   }
 });
 canvas.addEventListener('pointermove', e => {
+  if (calPick) {
+    const p = toFig(e); calHover = p;
+    canvas.style.cursor = 'crosshair';
+    $('#cursorPos').textContent = `Calibrate ${calPick.keys[calPick.idx].toUpperCase()} · x ${(p.x / S.layout.width).toFixed(3)} y ${(p.y / S.layout.height).toFixed(3)}`;
+    requestRender();
+    return;
+  }
   if (pickColor) {
     const hex = sampleCanvasHex(e);
     canvas.style.cursor = 'crosshair';
@@ -752,7 +1430,7 @@ canvas.addEventListener('pointermove', e => {
   $('#cursorPos').textContent = `x ${(p.x / S.layout.width).toFixed(3)}  y ${(p.y / S.layout.height).toFixed(3)}`;
   if (!drag) {
     const tol = pxTol(); let cur = 'default';
-    if (sel.size === 1) { const hd = handlesOf(selected()[0]).find(h => Math.hypot(h.x - p.x, h.y - p.y) <= tol * 1.6); if (hd) cur = hd.h === 'br' ? 'nwse-resize' : 'crosshair'; }
+    if (sel.size === 1) { const hd = handlesOf(selected()[0]).find(h => Math.hypot(h.x - p.x, h.y - p.y) <= tol * 1.6); if (hd) cur = hd.h === 'br' ? 'nwse-resize' : hd.h === 'rot' ? 'grab' : 'crosshair'; }
     const hit = hitTest(p, tol);
     if (cur === 'default' && hit) cur = 'move';
     canvas.style.cursor = cur;
@@ -768,8 +1446,25 @@ canvas.addEventListener('pointermove', e => {
   } else if (drag.mode === 'handle') {
     const a = getAnn(drag.id); if (!a) return;
     let nx = p.x / W, ny = p.y / H;
-    if (drag.handle === 'br') {
-      if (e.shiftKey && a.type === 'shape') {
+    if (drag.handle === 'rot') {
+      const c = calloutBox(a);
+      let deg = Math.atan2(p.y - c.cy, p.x - c.cx) * 180 / Math.PI + 90;
+      if (deg > 180) deg -= 360;
+      if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+      a.rotation = +deg.toFixed(1);
+    } else if (drag.handle === 'br') {
+      if (a.type === 'symbol') {
+        const rad = -(a.rotation || 0) * Math.PI / 180, dx = p.x - a.x * W, dy = p.y - a.y * H;
+        const lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+        if (!a.lockAspect || e.shiftKey) {
+          a.size = Math.max(4, +(Math.abs(lx) * 2).toFixed(1));
+          a.height = Math.max(4, +(Math.abs(ly) * 2).toFixed(1));
+        } else {
+          const ratio = (a.size && a.height) ? a.height / a.size : 1;
+          const w = Math.max(4, +(Math.max(Math.abs(lx), Math.abs(ly) / ratio) * 2).toFixed(1));
+          a.size = w; a.height = Math.max(4, +(w * ratio).toFixed(1));
+        }
+      } else if (e.shiftKey && a.type === 'shape') {
         const side = Math.max(0.005 * W, (nx - a.x) * W, (ny - a.y) * H);
         a.w = side / W; a.h = side / H;
       } else { a.w = Math.max(0.005, nx - a.x); a.h = Math.max(0.005, ny - a.y); }
@@ -784,6 +1479,9 @@ canvas.addEventListener('pointermove', e => {
       a[kx] = nx; a[ky] = ny;
     }
     onStateChanged({ light: true });
+  } else if (drag.mode === 'cal') {
+    const cal = getCal(drag.calId);
+    if (cal) { setCalPtPos(cal, drag.key, p.x / W, p.y / H); onStateChanged({ light: true }); renderCalUI(); }
   } else if (drag.mode === 'marquee') {
     drag.cur = p; const r = normRect(drag.start, p);
     sel = new Set(drag.base);
@@ -814,7 +1512,7 @@ vp.addEventListener('drop', async e => {
   const libName = e.dataTransfer.getData('text/x-plotlayout');
   if (libName) { if (idx >= 0) assignSlot(idx, libName); else toast('Drop onto a grid cell', 'warn'); return; }
   const files = [...e.dataTransfer.files]; if (!files.length) return;
-  const imgs = files.filter(f => IMG_RE.test(f.name)), specs = files.filter(f => SPEC_RE.test(f.name));
+  const imgs = files.filter(f => IMG_RE.test(f.name)), specs = files.filter(f => SPEC_RE.test(f.name)), dats = files.filter(f => DATA_RE.test(f.name));
   for (const f of imgs) await addImageFile(f, { origin: 'memory' });
   if (imgs.length) {
     renderLibrary(); renderSlots();
@@ -825,6 +1523,9 @@ vp.addEventListener('drop', async e => {
     } else requestRender();
     toast(`Loaded ${imgs.length} image(s)`, 'ok');
   }
+  let datOk = 0;
+  for (const f of dats) { try { await addDataFile(f, 'memory'); datOk++; } catch (err) { toast(`${f.name}: ${err.message}`, 'err'); } }
+  if (datOk) { renderDataUI(); toast(`Loaded ${datOk} data file(s)`, 'ok'); }
   if (specs[0]) openSpecText(await specs[0].text(), specs[0].name);
 });
 
@@ -841,7 +1542,29 @@ document.addEventListener('keydown', e => {
   if (mod && k.toLowerCase() === 'c') { clipboard = selected().map(clone); return; }
   if (mod && k.toLowerCase() === 'v') { if (clipboard.length) pasteObjs(clipboard); return; }
   if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSel(); return; }
-  if (k === 'Escape') { if (pickColor) { stopColorPick(); return; } sel.clear(); selectionChanged(); return; }
+  if (k === 'Escape') { if (calPick) { stopCalPick(); return; } if (calShowLoupe) { calShowLoupe = false; requestRender(); return; } if (pickColor) { stopColorPick(); return; } sel.clear(); selectionChanged(); return; }
+  if (k.startsWith('Arrow') && $('#pane-data').classList.contains('active') && !sel.size) {
+    const cal = getCal(activeCalId);
+    if (cal && !cal.locked) {
+      e.preventDefault(); pushHistory();
+      if (!activeCalPt) activeCalPt = 'x1';
+      const stepPx = e.shiftKey ? 5 : 1, W = S.layout.width, H = S.layout.height;
+      const dx = (k === 'ArrowLeft' ? -stepPx : k === 'ArrowRight' ? stepPx : 0) / W;
+      const dy = (k === 'ArrowUp' ? -stepPx : k === 'ArrowDown' ? stepPx : 0) / H;
+      const pt = calPtPos(cal, activeCalPt);
+      setCalPtPos(cal, activeCalPt, pt.x + dx, pt.y + dy);
+      calHover = null; calShowLoupe = true; onStateChanged(); renderCalUI(); return;
+    }
+  }
+  if ((k === 'Enter' || k === 'Tab') && $('#pane-data').classList.contains('active') && activeCalPt && !sel.size) {
+    const cal = getCal(activeCalId);
+    if (cal && !cal.locked) {
+      e.preventDefault();
+      const order = ['x1', 'x2', 'y1', 'y2'];
+      activeCalPt = order[(order.indexOf(activeCalPt) + 1) % 4];
+      calShowLoupe = true; renderCalUI(); requestRender(); return;
+    }
+  }
   if (k.startsWith('Arrow') && sel.size) {
     e.preventDefault(); pushHistory();
     const st = e.shiftKey ? NUDGE_BIG : NUDGE;
@@ -849,7 +1572,7 @@ document.addEventListener('keydown', e => {
     selected().forEach(a => translate(a, dx, dy)); onStateChanged(); return;
   }
   if (!mod && !e.altKey) {
-    const map = { a: ['arrow'], t: ['callout'], s: ['swatch'], b: ['badge'], r: ['shape', { shape: 'rect' }], o: ['shape', { shape: 'ellipse' }] };
+    const map = { a: ['arrow'], t: ['callout'], s: ['swatch'], b: ['badge'], r: ['shape', { shape: 'rect' }], o: ['shape', { shape: 'ellipse' }], m: ['symbol'] };
     if (map[k.toLowerCase()]) { addAnnotation(...map[k.toLowerCase()]); return; }
     if (k.toLowerCase() === 'i') { startFlowPick(); return; }
     if (k === '0') fitZoom(); if (k === '+' || k === '=') setZoom(zoom * 1.2); if (k === '-') setZoom(zoom / 1.2);
@@ -906,7 +1629,7 @@ function updateToolbar() {
 function syncAllUI(opts = {}) {
   syncLayoutUI(); $('#figName').value = S.name; $('#figOutput').value = S.outputName || defaultOutputName(S);
   $('#outDirInput').value = PROJ.outputDir || 'output';
-  renderSlots(); renderLibrary(); renderSpecs(); renderInspector(); renderLayers(); updateToolbar(); updateUndoUI();
+  renderSlots(); renderLibrary(); renderSpecs(); renderCalUI(); renderDataUI(); renderInspector(); renderLayers(); updateToolbar(); updateUndoUI();
   if (!opts.noYaml) refreshYaml(true);
   if (zoomFit) fitZoom(); else requestRender();
 }
@@ -1120,13 +1843,13 @@ function renderSpecs() {
     grid.appendChild(card);
   });
   el.appendChild(grid);
-  if (wsList.length) {
-    el.insertAdjacentHTML('beforeend',
-      `<div class="hint" style="margin:4px 0">Workspace specs:</div>` +
-      wsList.map(n => `<div class="spec-item ${n === S.name ? 'cur' : ''}" data-spec="${esc(n)}"><span style="color:#f59e0b">◆</span>${esc(n)}.yaml</div>`).join(''));
-  }
+  const wsEl = $('#wsSpecs');
+  wsEl.innerHTML = wsList.length
+    ? `<div class="hint" style="margin:4px 0">Workspace specs:</div>` +
+    wsList.map(n => `<div class="spec-item ${n === S.name ? 'cur' : ''}" data-spec="${esc(n)}"><span style="color:#f59e0b">◆</span>${esc(n)}.yaml</div>`).join('')
+    : '';
 }
-$('#specs').addEventListener('click', async e => {
+$('#specs').addEventListener('click', e => {
   const del = e.target.closest('[data-fig-del]');
   if (del) {
     e.stopPropagation();
@@ -1138,6 +1861,8 @@ $('#specs').addEventListener('click', async e => {
   }
   const card = e.target.closest('[data-fig-idx]');
   if (card) return selectFigure(+card.dataset.figIdx);
+});
+$('#wsSpecs').addEventListener('click', async e => {
   const it = e.target.closest('[data-spec]'); if (!it) return;
   const name = it.dataset.spec;
   try {
@@ -1292,6 +2017,7 @@ async function openWorkspace() {
     FS.out = await dir.getDirectoryHandle('output', { create: true });
     FS.memSpecs = [];
     await reloadImages({ force: true, silent: true });
+    await scanWorkspaceData(dir);
     await refreshSpecs();
     updateDiskUI();
     log(`Linked ${dir.name}/ · ${IMG.size} image(s) · ${FS.specs.length} spec(s)`, 'ok');
@@ -1320,9 +2046,17 @@ function updateDiskUI() {
   $('#btnSaveYaml').textContent = PROJ.fileHandle ? `⤓ Save (${PROJ.fileName})` : FS.ann ? '⤓ Save → disk' : '⤓ Save';
 }
 async function writeFile(dir, name, data) {
-  const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable();
-  await w.write(data); await w.close();
-  return fh;
+  const write = async () => {
+    const fh = await dir.getFileHandle(name, { create: true });
+    const w = await fh.createWritable();
+    await w.write(data); await w.close();
+    return fh;
+  };
+  try { return await write(); }
+  catch (err) {
+    try { await dir.removeEntry(name); } catch { }
+    return await write();
+  }
 }
 function download(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -1397,20 +2131,73 @@ async function renderSpecToBlob(spec, scale) {
 }
 async function getOutDirHandle() {
   if (!FS.root) return null;
+  if (FS.root.queryPermission && (await FS.root.queryPermission({ mode: 'readwrite' })) !== 'granted') {
+    const p = await FS.root.requestPermission({ mode: 'readwrite' });
+    if (p !== 'granted') throw new Error('Write permission denied for workspace folder');
+  }
   let dir = FS.root;
   for (const part of normRelPath(PROJ.outputDir || 'output').split('/').filter(Boolean)) {
     dir = await dir.getDirectoryHandle(part, { create: true });
   }
   return dir;
 }
+async function fileExists(dir, name) {
+  try { await dir.getFileHandle(name); return true; } catch { return false; }
+}
+async function uniqueOutName(dir, name) {
+  const m = name.match(/^(.*?)(\.[^.]+)?$/), base = m[1], ext = m[2] || '';
+  let n = 2;
+  while (await fileExists(dir, `${base}_${n}${ext}`)) n++;
+  return `${base}_${n}${ext}`;
+}
+function askOverwrite(relPath, isBatch) {
+  return new Promise(resolve => {
+    const modal = $('#conflictModal');
+    $('#cfMsg').textContent = `"${relPath}" already exists in the output directory.`;
+    $$('[data-cf="replaceAll"], [data-cf="skipAll"]', modal).forEach(b => b.hidden = !isBatch);
+    modal.hidden = false;
+    const done = val => {
+      modal.hidden = true;
+      modal.removeEventListener('click', onClick);
+      window.removeEventListener('keydown', onKey);
+      resolve(val);
+    };
+    const onClick = e => {
+      const btn = e.target.closest('[data-cf]');
+      if (btn) return done(btn.dataset.cf);
+      if (e.target === modal) done('skip');
+    };
+    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); done('skip'); } };
+    modal.addEventListener('click', onClick);
+    window.addEventListener('keydown', onKey);
+  });
+}
+async function resolveExportTarget(outDir, odName, fn, state) {
+  if (!(await fileExists(outDir, fn))) return { action: 'write', fn };
+  if (state.policy === 'replaceAll') return { action: 'write', fn };
+  if (state.policy === 'skipAll') return { action: 'skip', fn };
+  const ans = await askOverwrite(`${odName}/${fn}`, state.isBatch);
+  if (ans === 'replaceAll') { state.policy = 'replaceAll'; return { action: 'write', fn }; }
+  if (ans === 'replace') return { action: 'write', fn };
+  if (ans === 'rename') return { action: 'write', fn: await uniqueOutName(outDir, fn) };
+  if (ans === 'skipAll') { state.policy = 'skipAll'; return { action: 'skip', fn }; }
+  return { action: 'skip', fn };
+}
 async function exportPng() {
   const sc = +$('#expScale').value, fn = safeOutName(S.outputName || defaultOutputName(S));
   const miss = S.slots.filter(s => s.filename && !findImage(s.filename)).map(s => s.filename);
   if (miss.length) toast(`Warning: missing ${miss.join(', ')}`, 'warn');
   try {
-    const blob = await renderSpecToBlob(S, sc), outDir = await getOutDirHandle(), odName = normRelPath(PROJ.outputDir || 'output') || 'output';
-    if (outDir) { await writeFile(outDir, fn, blob); log(`Wrote ${odName}/${fn} (${(blob.size / 1024).toFixed(0)} KB)`, 'ok'); toast(`Wrote ${odName}/${fn}`, 'ok'); }
-    else { download(blob, fn); toast(`Downloaded ${fn}`, 'ok'); }
+    const outDir = await getOutDirHandle(), odName = normRelPath(PROJ.outputDir || 'output') || 'output';
+    let targetFn = fn;
+    if (outDir) {
+      const res = await resolveExportTarget(outDir, odName, fn, { isBatch: false, policy: null });
+      if (res.action === 'skip') { log(`⊘ Skipped ${odName}/${fn}`, 'warn'); return toast(`Skipped ${fn}`, 'warn'); }
+      targetFn = res.fn;
+    }
+    const blob = await renderSpecToBlob(S, sc);
+    if (outDir) { await writeFile(outDir, targetFn, blob); log(`Wrote ${odName}/${targetFn} (${(blob.size / 1024).toFixed(0)} KB)`, 'ok'); toast(`Wrote ${odName}/${targetFn}`, 'ok'); }
+    else { download(blob, targetFn); toast(`Downloaded ${targetFn}`, 'ok'); }
   } catch (err) { toast('Export failed: ' + err.message, 'err'); }
 }
 async function batchExport() {
@@ -1428,21 +2215,32 @@ async function batchExport() {
   }
   if (!specs.length) return toast('No figures to export', 'warn');
   const btn = $('#btnBatch'); btn.disabled = true;
-  let ok = 0;
-  const outDir = await getOutDirHandle(), odName = normRelPath(PROJ.outputDir || 'output') || 'output';
-  log(`Export All · ${specs.length} figure(s) @ ${sc}× → ${odName}/`);
-  for (const [i, spec] of specs.entries()) {
-    btn.textContent = `⬇ ${i + 1}/${specs.length}`;
-    try {
-      const miss = spec.slots.filter(s => s.filename && !findImage(s.filename)).map(s => s.filename);
-      if (miss.length) log(`  ⚠ ${spec.name}: missing ${miss.join(', ')}`, 'warn');
-      const blob = await renderSpecToBlob(spec, sc), fn = safeOutName(spec.outputName || defaultOutputName(spec));
-      if (outDir) await writeFile(outDir, fn, blob); else download(blob, fn);
-      log(`  ✓ ${outDir ? odName + '/' : ''}${fn}`, 'ok'); ok++;
-    } catch (err) { log(`  ✗ ${spec.name}: ${err.message}`, 'err'); }
-  }
-  btn.disabled = false; btn.textContent = '⬇ Export All';
-  toast(`Exported ${ok}/${specs.length} figure(s)` + (outDir ? ` to ${odName}/` : ''), ok === specs.length ? 'ok' : 'warn');
+  let ok = 0, skipped = 0;
+  try {
+    const outDir = await getOutDirHandle(), odName = normRelPath(PROJ.outputDir || 'output') || 'output';
+    const state = { isBatch: specs.length > 1, policy: null };
+    log(`Export All · ${specs.length} figure(s) @ ${sc}× → ${odName}/`);
+    for (const [i, spec] of specs.entries()) {
+      btn.textContent = `⬇ ${i + 1}/${specs.length}`;
+      try {
+        const fn = safeOutName(spec.outputName || defaultOutputName(spec));
+        let targetFn = fn;
+        if (outDir) {
+          const res = await resolveExportTarget(outDir, odName, fn, state);
+          if (res.action === 'skip') { log(`  ⊘ skipped ${odName}/${fn}`, 'warn'); skipped++; continue; }
+          targetFn = res.fn;
+        }
+        const miss = spec.slots.filter(s => s.filename && !findImage(s.filename)).map(s => s.filename);
+        if (miss.length) log(`  ⚠ ${spec.name}: missing ${miss.join(', ')}`, 'warn');
+        const blob = await renderSpecToBlob(spec, sc);
+        if (outDir) await writeFile(outDir, targetFn, blob); else download(blob, targetFn);
+        log(`  ✓ ${outDir ? odName + '/' : ''}${targetFn}`, 'ok'); ok++;
+      } catch (err) { log(`  ✗ ${spec.name}: ${err.message}`, 'err'); }
+    }
+    const msg = `Exported ${ok}/${specs.length} figure(s)` + (skipped ? ` (${skipped} skipped)` : '') + (outDir ? ` to ${odName}/` : '');
+    toast(msg, ok === specs.length ? 'ok' : 'warn');
+  } catch (err) { toast('Export All failed: ' + err.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = '⬇ Export All'; }
 }
 
 $('#btnOpenDir').onclick = openWorkspace;
@@ -1494,6 +2292,8 @@ function switchTab(name) {
   $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
   if (name === 'yaml') refreshYaml(true);
+  if (name === 'data') { ensureDefaultCal(); renderCalUI(); renderDataUI(); }
+  requestRender();
 }
 $$('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 
@@ -1506,10 +2306,11 @@ const F = {
   swatch: [
     ['#', 'Endpoints (normalized 0–1)'], ['x1', 'n', 'x₁', { step: .001 }], ['y1', 'n', 'y₁', { step: .001 }], ['x2', 'n', 'x₂', { step: .001 }], ['y2', 'n', 'y₂', { step: .001 }],
     ['#', 'Line'], ['color', 'c', 'Color'], ['width', 'n', 'Thickness (px)', { step: .1, min: 0 }], ['dash', 'd', 'Dash'],
+    ['#', 'Center marker'], ['marker', 'sym0', ''], ['markerSize', 'n', 'Marker size (px)', { step: .5, min: 2 }], ['markerFill', 'c', 'Marker fill'],
   ],
   callout: [
     ['#', 'Text — plain + $inline$ / $$display$$ LaTeX'], ['text', 't', ''],
-    ['#', 'Position (top-left, normalized)'], ['x', 'n', 'x', { step: .001 }], ['y', 'n', 'y', { step: .001 }],
+    ['#', 'Position & rotation'], ['x', 'n', 'x', { step: .001 }], ['y', 'n', 'y', { step: .001 }], ['rotation', 'n', 'Rotation (°)', { step: 5 }],
     ['#', 'Font'], ['fontFamily', 'f', 'Family'], ['fontSize', 'n', 'Size (px)', { step: .5, min: 4 }], ['color', 'c', 'Text color'], ['bold', 'b', 'Bold'], ['italic', 'b', 'Italic'],
     ['#', 'Container box'], ['boxEnabled', 'b', 'Box enabled'], ['boxRadius', 'n', 'Corner radius', { step: .5, min: 0 }], ['boxColor', 'c', 'Box fill'], ['boxBorderColor', 'c', 'Box border'],
     ['boxBorderWidth', 'n', 'Border width', { step: .25, min: 0 }], ['boxPadding', 'n', 'Padding (px)', { step: .5, min: 0 }],
@@ -1525,6 +2326,21 @@ const F = {
     ['x', 'n', 'x', { step: .001 }], ['y', 'n', 'y', { step: .001 }], ['w', 'n', 'w', { step: .001, min: 0 }], ['h', 'n', 'h', { step: .001, min: 0 }],
     ['#', 'Fill / Patch'], ['fillColor', 'c', 'Fill color'], ['fillOpacity', 'n', 'Fill opacity', { step: .05, min: 0, max: 1 }],
     ['#', 'Stroke'], ['strokeColor', 'c', 'Stroke color'], ['strokeWidth', 'n', 'Stroke width', { step: .25, min: 0 }], ['dash', 'd', 'Dash'],
+  ],
+  symbol: [
+    ['#', 'Symbol'], ['symbol', 'sym', ''],
+    ['#', 'Position & size (Shift-drag handle to stretch)'], ['lockAspect', 'b', 'Lock aspect ratio'],
+    ['x', 'n', 'x', { step: .001 }], ['y', 'n', 'y', { step: .001 }],
+    ['size', 'n', 'Width (px)', { step: .5, min: 2 }], ['height', 'n', 'Height (px)', { step: .5, min: 2 }], ['rotation', 'n', 'Rotation (°)', { step: 5 }],
+    ['#', 'Fill'], ['fillColor', 'c', 'Fill color'], ['fillOpacity', 'n', 'Fill opacity', { step: .05, min: 0, max: 1 }],
+    ['#', 'Stroke'], ['strokeColor', 'c', 'Stroke color'], ['strokeWidth', 'n', 'Stroke width', { step: .25, min: 0 }],
+  ],
+  curve: [
+    ['#', 'Data Overlay'], ['label', 't', 'Label'], ['calId', 'cal', 'Calibration'], ['clip', 'b', 'Clip to calibrated axes'],
+    ['#', 'Line'], ['lineEnabled', 'b', 'Show line'], ['color', 'c', 'Line color'], ['width', 'n', 'Width (px)', { step: .25, min: 0 }], ['dash', 'd', 'Dash'],
+    ['#', 'Symbols'], ['marker', 'sym0', ''], ['markerSize', 'n', 'Symbol size (px)', { step: .5, min: 2 }],
+    ['markerEvery', 'n', 'Every N pts', { step: 1, min: 1 }], ['markerCount', 'n', 'Or N evenly spaced (0=off)', { step: 1, min: 0 }],
+    ['markerFill', 'c', 'Symbol fill'], ['markerStroke', 'c', 'Symbol border'], ['markerStrokeWidth', 'n', 'Border width', { step: .25, min: 0 }],
   ],
 };
 function sampleCanvasHex(e) {
@@ -1567,10 +2383,22 @@ function fieldHTML(a, [k, kind, label, opt = {}]) {
   switch (kind) {
     case 'n': return `<div>${lab}<input class="inp" type="number" data-k="${k}" data-kind="n" step="${opt.step ?? 1}" ${opt.min != null ? `min="${opt.min}"` : ''} ${opt.max != null ? `max="${opt.max}"` : ''} value="${fmt(v)}"></div>`;
     case 'sh': return `<div>${lab}<select class="inp" data-k="${k}" data-kind="s">${SHAPES.map(sh => `<option ${sh === v ? 'selected' : ''}>${sh}</option>`).join('')}</select></div>`;
+    case 'cal': {
+      const list = S.calibrations || [];
+      return `<div class="span2">${lab}<select class="inp" data-k="${k}" data-kind="s">${list.length ? list.map(c => `<option value="${esc(c.id)}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('') : '<option value="">(no calibration)</option>'}</select></div>`;
+    }
+    case 'sym': case 'sym0': {
+      const noneBtn = kind === 'sym0' ? `<button type="button" class="sym-btn${v === 'none' || !v ? ' active' : ''}" data-sym-k="${k}" data-sym-v="none" title="No marker">—</button>` : '';
+      return `<div class="span2">${lab}<div class="sym-grid">${noneBtn}${SYMBOLS.map(([id, title, svg]) =>
+        `<button type="button" class="sym-btn${v === id ? ' active' : ''}" data-sym-k="${k}" data-sym-v="${id}" title="${title}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${svg}</svg></button>`).join('')}</div></div>`;
+    }
     case 'c': return `<div class="span2">${lab}<div class="row" style="gap:4px"><input type="color" class="clr" data-k="${k}" data-kind="cp" value="${toHex(v)}"><input class="inp" data-k="${k}" data-kind="c" value="${esc(v)}" spellcheck="false" placeholder="#rrggbb | none"><button type="button" class="btn sm icon${pickColor && pickColor.key === k ? ' active' : ''}" data-pick="${k}" title="Pick color from plot">${PICK_ICON}</button><button type="button" class="btn sm icon${isTransparent(v) ? ' active' : ''}" data-none="${k}" title="None (transparent)">⊘</button></div></div>`;
     case 'b': return `<div><label class="chk" style="height:28px"><input type="checkbox" data-k="${k}" data-kind="b" ${v ? 'checked' : ''}> ${esc(label)}</label></div>`;
     case 'd': return `<div>${lab}<select class="inp" data-k="${k}" data-kind="s">${DASHES.map(d => `<option ${d === v ? 'selected' : ''}>${d}</option>`).join('')}</select></div>`;
-    case 'f': return `<div>${lab}<select class="inp" data-k="${k}" data-kind="s">${[...new Set([...Object.keys(FONT_STACK), v])].map(f => `<option ${f === v ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></div>`;
+    case 'f': {
+      const opts = [...new Set([...Object.keys(FONT_STACK), ...sysFonts, v].filter(Boolean))];
+      return `<div>${lab}<div class="row" style="gap:4px"><select class="inp" data-k="${k}" data-kind="s" style="flex:1">${opts.map(f => `<option ${f === v ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select><button type="button" class="btn sm icon" data-act="sysfonts" title="Load installed OS/system fonts">Aa</button></div></div>`;
+    }
     case 't': return `<div class="span2">${lab}<textarea id="insp-text" class="inp" rows="3" data-k="${k}" data-kind="t" spellcheck="false">${esc(v)}</textarea></div>`;
     case 'a': return `<div class="span2">${lab}<div class="row"><input type="range" min="5" max="85" step="0.5" data-k="${k}" data-kind="a" value="${v}"><input class="inp" style="width:72px" type="number" min="5" max="85" step="0.5" data-k="${k}" data-kind="a" value="${fmt(v)}"><span class="hint">°</span></div></div>`;
   }
@@ -1673,6 +2501,11 @@ insp.addEventListener('input', e => {
     default: v = t.value;
   }
   a[k] = v;
+  if (a.type === 'symbol' && a.lockAspect && (k === 'size' || k === 'height')) {
+    const other = k === 'size' ? 'height' : 'size';
+    a[other] = v;
+    const oe = $(`#insp [data-k="${other}"]`); if (oe) oe.value = fmt(v);
+  }
   $$(`#insp [data-k="${k}"]`).forEach(o => {
     if (o === t) return;
     if (o.dataset.kind === 'cp') { if (isHex(v)) o.value = toHex(v); }
@@ -1691,6 +2524,12 @@ insp.addEventListener('change', e => {
   }
 });
 insp.addEventListener('click', e => {
+  const sb = e.target.closest('[data-sym-k]');
+  if (sb) {
+    const a = selected()[0];
+    if (a) { pushHistory(); a[sb.dataset.symK] = sb.dataset.symV; onStateChanged({ layers: true }); renderInspector(); }
+    return;
+  }
   const pk = e.target.closest('[data-pick]'); if (pk) return startColorPick(pk.dataset.pick);
   const nn = e.target.closest('[data-none]');
   if (nn) {
@@ -1700,6 +2539,7 @@ insp.addEventListener('click', e => {
   }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, a = selected()[0];
+  if (act === 'sysfonts') return loadSystemFonts();
   if (act === 'dup') duplicateSel(); else if (act === 'del') deleteSel(); else if (a) zOrder(a.id, act);
 });
 
@@ -1707,6 +2547,8 @@ function annLabel(a) {
   if (a.type === 'callout') return a.text.replace(/\s+/g, ' ');
   if (a.type === 'badge') return a.label.replace(/\s+/g, ' ');
   if (a.type === 'shape') return `${a.shape} · ${a.id}`;
+  if (a.type === 'symbol') return `${a.symbol} · ${a.id}`;
+  if (a.type === 'curve') return `${a.label || 'Curve'} (${(a.points || []).length})`;
   return a.id;
 }
 function renderLayers() {
@@ -1759,6 +2601,305 @@ $('#yApply').onclick = applyYaml;
 $('#yCopy').onclick = async () => { try { await navigator.clipboard.writeText(ta.value); toast('YAML copied', 'ok'); } catch { ta.select(); document.execCommand('copy'); } };
 $('#yLoad').onclick = () => $('#fileYaml').click();
 $('#yDownload').onclick = () => download(new Blob([ta.value], { type: 'text/yaml' }), safeName(S.name) + '.yaml');
+
+// ---- Data & Axes (calibration, .dat/.csv loader, formula evaluator) ----
+let calPick = null, calHover = null, activeCalId = null, activeCalPt = 'x1', calNextPt = 'x1', calShowLoupe = false, lastComputedVars = {};
+
+function stopCalPick() {
+  calPick = null; calHover = null;
+  canvas.style.cursor = 'default';
+  requestRender();
+}
+function startCalPick(calId, keys) {
+  if (pickColor) stopColorPick();
+  calPick = { calId, keys, idx: 0 };
+  calNextPt = keys[0];
+  calShowLoupe = false;
+  canvas.style.cursor = 'crosshair';
+  toast(`Step 1/${keys.length}: Click ${keys[0].toUpperCase()} on the plot (Esc to cancel)`);
+  renderCalUI(); requestRender();
+}
+let _h5Promise = null;
+async function loadH5Wasm() {
+  if (!_h5Promise) {
+    _h5Promise = import('https://cdn.jsdelivr.net/npm/h5wasm@0.8.8/dist/esm/hdf5_hl.js').then(async m => {
+      await m.ready; return m;
+    });
+  }
+  return _h5Promise;
+}
+async function parseH5File(buf, fileName = 'data.h5') {
+  const u8 = new Uint8Array(buf);
+  const sig = [0x89, 0x48, 0x44, 0x46, 0x0d, 0x0a, 0x1a, 0x0a];
+  const hasH5 = [0, 512, 1024, 2048, 4096].some(off => u8.length >= off + 8 && sig.every((b, i) => u8[off + i] === b));
+  if (!hasH5) {
+    throw new Error('Not an HDF5 / v7.3 .mat file (in MATLAB use save(..., "-v7.3"))');
+  }
+  const h5 = await loadH5Wasm();
+  const tmp = `/tmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.h5`;
+  h5.FS.writeFile(tmp, u8);
+  const zones = [];
+  let f;
+  try {
+    f = new h5.File(tmp, 'r');
+    const walk = (grp, path) => {
+      const vars = [], cols = {};
+      let zoneName = '';
+      for (const k of grp.keys()) {
+        if (k === '#refs#' || k === '#subsystem#' || k === 'imax' || k === 'jmax' || k === 'kmax') continue;
+        let item;
+        try { item = grp.get(k); } catch { continue; }
+        if (!item) continue;
+        if ((h5.Group && item instanceof h5.Group) || typeof item.keys === 'function') {
+          walk(item, path ? `${path}/${k}` : k);
+        } else if ((h5.Dataset && item instanceof h5.Dataset) || 'value' in item) {
+          try {
+            const val = item.value;
+            let matClass = '';
+            try { matClass = item.attrs?.MATLAB_class?.value || ''; } catch { }
+            if (matClass === 'char' && val && typeof val.length === 'number') {
+              if (k === 'name') zoneName = String.fromCharCode(...val).replace(/\0/g, '').trim();
+              continue;
+            }
+            if (typeof val === 'number' && isFinite(val)) { vars.push(k); cols[k] = [val]; continue; }
+            if (!val || typeof val.length !== 'number' || !val.length) continue;
+            const sh = item.shape || [val.length], non1 = sh.filter(d => d > 1);
+            const nums = Array.from(val, Number);
+            if (!nums.some(isFinite)) continue;
+            if (non1.length <= 1) {
+              vars.push(k); cols[k] = nums;
+            } else if (non1.length === 2 && Math.min(...non1) <= 6) {
+              const rows = non1[0], c = non1[1];
+              for (let j = 0; j < Math.min(rows, c); j++) {
+                const nm = `${k}_${j + 1}`;
+                vars.push(nm);
+                cols[nm] = rows <= c ? nums.slice(j * c, (j + 1) * c) : Array.from({ length: rows }, (_, r) => nums[r * c + j]);
+              }
+            }
+          } catch { }
+        }
+      }
+      if (vars.length) zones.push({ name: zoneName || path || 'Root', vars, cols });
+    };
+    walk(f, '');
+  } finally {
+    try { if (f) f.close(); } catch { }
+    try { h5.FS.unlink(tmp); } catch { }
+  }
+  if (!zones.length) throw new Error('No numeric 1D datasets found in HDF5/.mat file');
+  return { name: fileName, title: '', zones };
+}
+async function addDataFile(file, origin = 'memory') {
+  const ds = H5_RE.test(file.name)
+    ? await parseH5File(await file.arrayBuffer(), file.name)
+    : parseDataFile(await file.text(), file.name);
+  ds.origin = origin;
+  DATA.set(file.name, ds);
+  return ds;
+}
+async function scanWorkspaceData(dir, depth = 0) {
+  if (!dir) return;
+  for await (const [name, h] of dir.entries()) {
+    if (name.startsWith('.')) continue;
+    if (h.kind === 'directory') {
+      if (depth < 3 && !['output', 'annotations', 'node_modules', '__pycache__'].includes(name.toLowerCase())) await scanWorkspaceData(h, depth + 1);
+    } else if (DATA_RE.test(name)) {
+      try { await addDataFile(await h.getFile(), 'disk'); } catch { }
+    }
+  }
+}
+function ensureDefaultCal() {
+  if (!S.calibrations) S.calibrations = [];
+  if (!S.calibrations.length) S.calibrations.push(normCal({}, 0));
+  if (!getCal(activeCalId)) activeCalId = S.calibrations[0].id;
+  return getCal(activeCalId);
+}
+function renderCalUI() {
+  const selEl = $('#calSelect'), body = $('#calBody');
+  if (!selEl || !body) return;
+  const list = S.calibrations || [];
+  if (!list.length) {
+    selEl.innerHTML = '<option value="">No calibrations</option>';
+    body.innerHTML = '<div class="hint">Click <b>＋ New</b> to create an axis calibration.</div>';
+    return;
+  }
+  if (!getCal(activeCalId)) activeCalId = list[0].id;
+  selEl.innerHTML = list.map(c => `<option value="${esc(c.id)}" ${c.id === activeCalId ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const c = getCal(activeCalId), W = S.layout.width, H = S.layout.height;
+  const pl = c._placed || { x1: true, x2: true, y1: true, y2: true };
+  const locked = !!c.locked, dis = locked ? 'disabled' : '';
+  const rows = [
+    ['X₁', 'x1', c.x1Val], ['X₂', 'x2', c.x2Val],
+    ['Y₁', 'y1', c.y1Val], ['Y₂', 'y2', c.y2Val],
+  ];
+  const stepBanner = locked
+    ? `<div class="mono" style="font-size:10.5px;color:#34d399;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.35);border-radius:6px;padding:5px 7px;margin-bottom:8px">🔒 Locked — click <b>Recalibrate</b> to edit</div>`
+    : calPick
+      ? `<div class="mono" style="font-size:10.5px;color:#fbbf24;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);border-radius:6px;padding:5px 7px;margin-bottom:8px">Step ${calPick.idx + 1}/${calPick.keys.length}: Click <b>${calPick.keys[calPick.idx].toUpperCase()}</b> on plot · ←↑→↓ nudges ${activeCalPt.toUpperCase()}</div>`
+      : `<div class="hint" style="margin-bottom:8px">Next click: <b>${(calNextPt || 'x1').toUpperCase()}</b> · ←↑→↓ nudges <b>${(activeCalPt || 'x1').toUpperCase()}</b> (1px, Shift=5px)</div>`;
+  body.innerHTML = `
+    <div class="row" style="gap:6px;margin-bottom:6px">
+      <input id="calName" class="inp" value="${esc(c.name)}" style="flex:1" placeholder="Calibration name" ${dis}>
+      ${locked
+        ? `<button type="button" id="btnCalLock" class="btn sm btn-amber" title="Unlock to recalibrate">⌖ Recalibrate</button>`
+        : `<button type="button" id="btnPickAll4" class="btn sm btn-amber" title="Click X₁, X₂, Y₁, Y₂ in order on plot">⌖ Calibrate</button><button type="button" id="btnCalLock" class="btn sm btn-emerald" title="Lock calibration">✓ Done</button>`}
+    </div>
+    ${stepBanner}
+    ${rows.map(([lbl, k, val]) => {
+      const pt = calPtPos(c, k), isPlaced = !!pl[k], isCur = !locked && (activeCalPt === k || (calPick && calPick.keys[calPick.idx] === k));
+      const pxTxt = isPlaced ? `${Math.round(pt.x * W)},${Math.round(pt.y * H)}` : 'pick…';
+      const dot = isPlaced ? '●' : '○';
+      return `
+      <div class="cal-row${isCur ? ' active' : ''}" data-cal-pt="${k}" title="Click to select ${lbl} — use ←↑→↓ to nudge 1px (Shift=5px)">
+        <span class="mono" style="color:${k.startsWith('x') ? '#38bdf8' : '#fb7185'};font-weight:700">${dot}${lbl}</span>
+        <button type="button" class="btn sm" data-cal-pick="${k}" title="Pick ${lbl} on plot" style="font-size:10px;padding:0 4px" ${dis}>${pxTxt}</button>
+        <input type="number" step="any" class="inp" data-cal-val="${k}Val" value="${fmt(val)}" placeholder="${lbl} value" ${dis}>
+      </div>`;
+    }).join('')}
+    <div class="row" style="gap:10px;margin-top:8px;flex-wrap:wrap">
+      <label class="chk"><input type="checkbox" data-cal-chk="xLog" ${c.xLog ? 'checked' : ''} ${dis}> X log₁₀</label>
+      <label class="chk"><input type="checkbox" data-cal-chk="yLog" ${c.yLog ? 'checked' : ''} ${dis}> Y log₁₀</label>
+      <label class="chk"><input type="checkbox" data-cal-chk="clip" ${c.clip ? 'checked' : ''} ${dis}> Clip</label>
+    </div>`;
+}
+function activeZone() {
+  const ds = DATA.get($('#dsSelect')?.value);
+  if (!ds || !ds.zones.length) return null;
+  const idx = +($('#dsZone')?.value || 0);
+  return ds.zones[idx] || ds.zones[0];
+}
+function renderDataUI() {
+  const dsSel = $('#dsSelect'), zSel = $('#dsZone'), meta = $('#dsMeta');
+  if (!dsSel) return;
+  const names = [...DATA.keys()];
+  const prevDs = dsSel.value;
+  dsSel.innerHTML = names.length
+    ? names.map(n => `<option value="${esc(n)}" ${n === prevDs ? 'selected' : ''}>${esc(n)}</option>`).join('')
+    : '<option value="">(standalone / formula only)</option>';
+  const ds = DATA.get(dsSel.value);
+  if (ds) {
+    const prevZ = zSel.value;
+    zSel.innerHTML = ds.zones.map((z, i) => `<option value="${i}" ${String(i) === prevZ ? 'selected' : ''}>${esc(z.name)}</option>`).join('');
+    const z = activeZone();
+    meta.textContent = z ? `${ds.zones.length} zone(s) · ${z.vars.length} var(s) · ${(z.cols[z.vars[0]] || []).length} pts` : '';
+  } else {
+    zSel.innerHTML = '<option value="">—</option>';
+    meta.textContent = 'Load a Tecplot .dat / .csv file, or write a formula below.';
+  }
+  renderDatasetVars();
+}
+function renderDatasetVars() {
+  const vx = $('#dsVarX'), vy = $('#dsVarY'); if (!vx || !vy) return;
+  const z = activeZone();
+  const base = z ? z.cols : {};
+  const script = ($('#dsFormula')?.value || '').trim();
+  let vars = { ...base };
+  const stat = $('#formulaStat');
+  if (script) {
+    const res = evalFormula(script, base);
+    if (res.error) { stat.textContent = '✗ ' + res.error; stat.style.color = '#f87171'; }
+    else {
+      vars = res.vars;
+      const keys = Object.keys(res.computed);
+      stat.textContent = keys.length ? `✓ ${keys.join(', ')}` : '✓ ok';
+      stat.style.color = '#34d399';
+    }
+  } else { stat.textContent = ''; }
+  lastComputedVars = vars;
+  const arrKeys = Object.keys(vars).filter(k => Array.isArray(vars[k]) && vars[k].length);
+  const px = vx.value, py = vy.value;
+  vx.innerHTML = arrKeys.map(k => `<option value="${esc(k)}" ${k === px ? 'selected' : ''}>${esc(k)}</option>`).join('') || '<option value="">—</option>';
+  vy.innerHTML = arrKeys.map(k => `<option value="${esc(k)}" ${k === py ? 'selected' : ''}>${esc(k)}</option>`).join('') || '<option value="">—</option>';
+  if (arrKeys.length >= 2 && (!py || py === vx.value)) vy.value = arrKeys[1];
+}
+$('#btnDataTab').onclick = () => switchTab('data');
+$('#btnLoadData').onclick = () => $('#fileData').click();
+$('#fileData').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  let ok = 0;
+  for (const f of files) {
+    try { await addDataFile(f, 'memory'); ok++; }
+    catch (err) { toast(`${f.name}: ${err.message}`, 'err'); }
+  }
+  renderDataUI();
+  if (ok) toast(`Loaded ${ok} data file(s)`, 'ok');
+});
+$('#calSelect').onchange = e => { activeCalId = e.target.value; renderCalUI(); requestRender(); };
+$('#btnCalNew').onclick = () => {
+  pushHistory();
+  if (!S.calibrations) S.calibrations = [];
+  const n = S.calibrations.length + 1;
+  const c = normCal({ id: `cal_${Date.now().toString(36)}`, name: `Panel ${n}` }, n - 1);
+  S.calibrations.push(c); activeCalId = c.id;
+  onStateChanged(); renderCalUI();
+};
+$('#btnCalDel').onclick = () => {
+  if (!S.calibrations || !S.calibrations.length) return;
+  pushHistory();
+  S.calibrations = S.calibrations.filter(c => c.id !== activeCalId);
+  activeCalId = S.calibrations[0]?.id || null;
+  onStateChanged(); renderCalUI();
+};
+$('#calBody').addEventListener('focusin', e => {
+  const vk = e.target.dataset.calVal; if (!vk) return;
+  const k = vk.replace('Val', '');
+  activeCalPt = calNextPt = k; calHover = null; calShowLoupe = true;
+  $$('#calBody .cal-row').forEach(r => r.classList.toggle('active', r.dataset.calPt === k));
+  requestRender();
+});
+$('#calBody').addEventListener('input', e => {
+  const c = getCal(activeCalId); if (!c) return;
+  if (e.target.id === 'calName') { c.name = e.target.value; $('#calSelect').selectedOptions[0].textContent = c.name; onStateChanged({ light: true }); return; }
+  const vk = e.target.dataset.calVal;
+  if (vk) { const v = parseFloat(e.target.value); if (isFinite(v)) { c[vk] = v; onStateChanged({ light: true }); } }
+});
+$('#calBody').addEventListener('change', e => {
+  const c = getCal(activeCalId); if (!c) return;
+  const ck = e.target.dataset.calChk;
+  if (ck) { pushHistory(); c[ck] = e.target.checked; onStateChanged(); }
+});
+$('#calBody').addEventListener('click', e => {
+  const c = getCal(activeCalId); if (!c) return;
+  if (e.target.id === 'btnCalLock') {
+    pushHistory();
+    c.locked = !c.locked;
+    if (c.locked) { stopCalPick(); calShowLoupe = false; }
+    onStateChanged(); renderCalUI(); requestRender(); return;
+  }
+  if (c.locked) return;
+  const pk = e.target.closest('[data-cal-pick]');
+  if (pk) return startCalPick(activeCalId, [pk.dataset.calPick]);
+  if (e.target.id === 'btnPickAll4') return startCalPick(activeCalId, ['x1', 'x2', 'y1', 'y2']);
+  const row = e.target.closest('[data-cal-pt]');
+  if (row && !e.target.matches('input')) {
+    activeCalPt = calNextPt = row.dataset.calPt; calShowLoupe = true;
+    renderCalUI(); requestRender();
+  }
+});
+$('#dsSelect').onchange = renderDataUI;
+$('#dsZone').onchange = renderDataUI;
+$('#btnEvalFormula').onclick = renderDatasetVars;
+$('#btnFormulaHelp').onclick = () => { const h = $('#formulaHelp'); h.hidden = !h.hidden; $('#btnFormulaHelp').classList.toggle('active', !h.hidden); };
+$('#btnAddCurve').onclick = () => {
+  renderDatasetVars();
+  const xv = $('#dsVarX').value, yv = $('#dsVarY').value;
+  const xs = lastComputedVars[xv], ys = lastComputedVars[yv];
+  if (!Array.isArray(xs) || !Array.isArray(ys) || !xs.length) return toast('Select valid X and Y variables (or run a formula)', 'warn');
+  const cal = ensureDefaultCal();
+  const n = Math.min(xs.length, ys.length);
+  const pts = [];
+  for (let i = 0; i < n; i++) if (isFinite(xs[i]) && isFinite(ys[i])) pts.push([+xs[i].toFixed(6), +ys[i].toFixed(6)]);
+  if (!pts.length) return toast('No finite data points to plot', 'warn');
+  const z = activeZone(), dsName = $('#dsSelect').value;
+  const lbl = z ? `${z.name}: ${yv} vs ${xv}` : `${yv} vs ${xv}`;
+  addAnnotation('curve', {
+    label: lbl, calId: cal.id, dataset: dsName, zone: z ? z.name : '',
+    xVar: xv, yVar: yv, formula: ($('#dsFormula').value || '').trim(), points: pts,
+  });
+  renderCalUI();
+  switchTab('inspector');
+  toast(`Added curve (${pts.length} pts)`, 'ok');
+};
 
 /* ---------------------------------------------------------------- boot */
 (function boot() {
