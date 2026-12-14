@@ -88,13 +88,14 @@
         <button id="btnSaveYaml" class="btn btn-emerald" title="Save to current file (Ctrl+S)">⤓ Save</button>
         <button id="btnSaveAs" class="btn sm" title="Save to a new YAML/JSON file">Save As…</button>
         <select id="expScale" class="inp" style="width:62px" title="Export scale">
-          <option value="1">1×</option>
-          <option value="2" selected>2×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
           <option value="3">3×</option>
           <option value="4">4×</option>
         </select>
         <button id="btnExport" class="btn btn-emerald" title="Export active figure">⬇ Export PNG</button>
-        <button id="btnBatch" class="btn btn-primary" title="Export all figures in project / workspace">⬇ Export All</button>
+        <button id="btnBatch" class="btn btn-primary" title="Export all figures in project / workspace">⬇ Export
+          All</button>
       </div>
     </header>
 
@@ -102,24 +103,26 @@
       <!-- ================= LEFT PANEL ================= -->
       <aside class="side left">
         <div class="section">
-          <div class="sec-title">Workspace</div>
-          <div class="g2">
-            <button id="btnOpenDir" class="btn btn-amber">📂 Open Folder</button>
-            <button id="btnReload" class="btn" title="Re-scan folder and refresh changed PNGs">⟳ Reload Images</button>
-            <button id="btnAddImages" class="btn sm">＋ Add images</button>
-            <button id="btnLoadDirRO" class="btn sm"
-              title="Read-only folder import (browsers without File System Access API)">Import folder (RO)</button>
-          </div>
-          <div class="row" style="margin-top:8px;justify-content:space-between">
-            <label class="chk"><input type="checkbox" id="autoWatch"> Auto-watch disk (1.5 s)</label>
-            <span id="wsName" class="mono hint"></span>
-          </div>
-          <div class="row" style="margin-top:8px;gap:6px">
-            <span class="lbl" style="margin:0;white-space:nowrap">Output dir</span>
-            <input id="outDirInput" class="inp" value="output" spellcheck="false" title="Relative folder in working directory for exported PNGs">
-          </div>
-          <div id="fsaNote" class="hint" style="margin-top:6px"></div>
-          <div id="log"></div>
+          <details class="sec-details" open>
+            <summary class="sec-title">Workspace <span id="wsName" class="mono hint"
+                style="margin-left:auto;text-transform:none;letter-spacing:0"></span></summary>
+            <div class="g2">
+              <button id="btnOpenDir" class="btn btn-amber">📂 Open Folder</button>
+              <button id="btnReload" class="btn" title="Re-scan folder and refresh changed PNGs">⟳ Reload
+                Images</button>
+              <button id="btnAddImages" class="btn sm">＋ Add images</button>
+              <button id="btnLoadDirRO" class="btn sm"
+                title="Read-only folder import (browsers without File System Access API)">Import folder (RO)</button>
+            </div>
+            <div class="row" style="margin-top:8px;justify-content:space-between">
+              <label class="chk"><input type="checkbox" id="autoWatch"> Auto-watch disk (1.5 s)</label>
+            </div>
+            <div id="wsSpecs" style="margin-top:8px"></div>
+            <div class="row" style="margin-top:6px">
+              <button id="btnOpenYaml" class="btn sm">Open YAML / JSON…</button>
+            </div>
+            <div id="fsaNote" class="hint" style="margin-top:6px"></div>
+          </details>
         </div>
 
         <div class="section">
@@ -141,10 +144,13 @@
               </div>
               <div><label class="lbl">Height (px)</label><input id="lyH" class="inp" type="number" min="100" step="10">
               </div>
-              <div><label class="lbl">Margin</label><input id="lyMargin" class="inp" type="number" min="0" step="1"></div>
+              <div><label class="lbl">Margin</label><input id="lyMargin" class="inp" type="number" min="0" step="1">
+              </div>
               <div><label class="lbl">Background</label>
-                <div class="row" style="gap:4px"><input id="lyBg" type="color" class="clr"><input id="lyBgHex" class="inp"
-                    spellcheck="false"><button type="button" class="btn sm icon" id="btnPickBg" data-pick="__bg__" title="Pick color from plot"></button><button type="button" class="btn sm icon" id="btnNoneBg" title="None (transparent)">⊘</button></div>
+                <div class="row" style="gap:4px"><input id="lyBg" type="color" class="clr"><input id="lyBgHex"
+                    class="inp" spellcheck="false"><button type="button" class="btn sm icon" id="btnPickBg"
+                    data-pick="__bg__" title="Pick color from plot"></button><button type="button" class="btn sm icon"
+                    id="btnNoneBg" title="None (transparent)">⊘</button></div>
               </div>
               <div><label class="lbl">Col gap</label><input id="lyColGap" class="inp" type="number" min="0" step="1">
               </div>
@@ -152,30 +158,48 @@
               </div>
             </div>
             <div class="row" style="margin-top:8px">
-              <button id="btnFitImg" class="btn sm" style="width:100%" title="Match canvas size to slot 1 image">⊡ Fit canvas to image</button>
+              <button id="btnFitImg" class="btn sm" style="width:100%" title="Match canvas size to slot 1 image">⊡ Fit
+                canvas to image</button>
             </div>
           </details>
         </div>
 
         <div class="section">
-          <div class="sec-title">Slots <span class="count" id="slotCount"></span></div>
-          <div id="slots"></div>
-          <div class="hint">Drag a library thumbnail onto a canvas cell, or pick per slot. ⇄ swaps the PNG without
-            touching annotations.</div>
+          <details class="sec-details" open>
+            <summary class="sec-title">Slots <span class="count" id="slotCount"></span></summary>
+            <div id="slots"></div>
+            <div class="hint">Drag a library thumbnail onto a canvas cell, or pick per slot. ⇄ swaps the PNG without
+              touching annotations.</div>
+          </details>
         </div>
 
         <div class="section">
-          <div class="sec-title">PNG Library <span class="count" id="libCount"></span></div>
-          <div id="lib" class="lib"></div>
+          <details class="sec-details" open>
+            <summary class="sec-title">PNG Library <span class="count" id="libCount"></span></summary>
+            <div id="lib" class="lib"></div>
+          </details>
         </div>
 
         <div class="section">
-          <div class="sec-title">Figures &amp; Previews <span class="count" id="specCount"></span></div>
-          <div id="specs"></div>
-          <div class="row" style="margin-top:6px">
-            <button id="btnNewFig" class="btn sm">＋ New figure</button>
-            <button id="btnOpenYaml" class="btn sm">Open YAML / JSON…</button>
-          </div>
+          <details class="sec-details" open>
+            <summary class="sec-title">Figures &amp; Previews <span class="count" id="specCount"></span></summary>
+            <div id="specs"></div>
+            <div class="row" style="margin-top:6px">
+              <button id="btnNewFig" class="btn sm">＋ New figure</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="section">
+          <details class="sec-details" open>
+            <summary class="sec-title">Output &amp; Log</summary>
+            <div class="row" style="gap:6px">
+              <span class="lbl" style="margin:0;white-space:nowrap">Output dir</span>
+              <input id="outDirInput" class="inp" value="output" spellcheck="false"
+                title="Relative folder in working directory for exported PNGs">
+            </div>
+            <div id="log"></div>
+          </details>
         </div>
       </aside>
 
@@ -188,7 +212,10 @@
             <button class="btn sm" data-add="swatch" title="Add swatch (S)">━ Swatch</button>
             <button class="btn sm" data-add="badge" title="Add badge (B)">▭ Badge</button>
             <button class="btn sm" data-add="shape" data-shape="rect" title="Add rectangle / patch (R)">▢ Rect</button>
-            <button class="btn sm" data-add="shape" data-shape="ellipse" title="Add ellipse / circle (O)">◯ Ellipse</button>
+            <button class="btn sm" data-add="shape" data-shape="ellipse" title="Add ellipse / circle (O)">◯
+              Ellipse</button>
+            <button class="btn sm" data-add="symbol" title="Add plot symbol (M)">◆ Symbol</button>
+            <button class="btn sm" id="btnDataTab" title="Calibrate axes &amp; overlay data">📈 Curve</button>
             <button class="btn sm" id="btnPickFlow" title="Pick line color from plot (I)">⌖ Pick</button>
           </div>
           <div class="grp" id="alignBar">
@@ -238,6 +265,7 @@
       <aside class="side right">
         <div class="tabs">
           <button class="tab active" data-tab="inspector">Inspector &amp; Layers</button>
+          <button class="tab" data-tab="data">Data &amp; Axes</button>
           <button class="tab" data-tab="yaml">Live YAML Spec</button>
         </div>
         <div class="pane active" id="pane-inspector">
@@ -246,6 +274,47 @@
             <div class="sec-title">Layers <span class="hint" style="text-transform:none;letter-spacing:0">(top =
                 front)</span><span class="count" id="layerCount"></span></div>
             <div id="layers"></div>
+          </div>
+        </div>
+        <div class="pane" id="pane-data">
+          <div class="section">
+            <div class="sec-title">Axis Calibration <button id="btnCalNew" class="btn sm" style="margin-left:auto">＋ New</button></div>
+            <div class="row" style="gap:4px;margin-bottom:8px">
+              <select id="calSelect" class="inp" style="flex:1"></select>
+              <button id="btnCalDel" class="btn sm" title="Delete calibration">🗑</button>
+            </div>
+            <div id="calBody"></div>
+          </div>
+          <div class="section">
+            <div class="sec-title">Data Source (.dat / .csv / .h5 / .mat) <button id="btnLoadData" class="btn sm" style="margin-left:auto">＋ Load file…</button></div>
+            <div class="g2">
+              <div><label class="lbl">Dataset</label><select id="dsSelect" class="inp"></select></div>
+              <div><label class="lbl">Zone</label><select id="dsZone" class="inp"></select></div>
+            </div>
+            <div id="dsMeta" class="hint" style="margin-top:6px"></div>
+          </div>
+          <div class="section">
+            <div class="sec-title">Formula / Derived Variables <button type="button" id="btnFormulaHelp" class="btn sm icon" style="margin-left:auto" title="Formula &amp; variable reference">ⓘ</button></div>
+            <div id="formulaHelp" class="hint" hidden style="background:#0b1220;border:1px solid #1e293b;border-radius:6px;padding:7px 9px;margin-bottom:8px;line-height:1.5">
+              <div><b style="color:#e2e8f0">Loaded variables:</b> use directly (<span class="mono">x</span>), sanitized (<span class="mono">y+</span> → <span class="mono">yplus</span>, punctuation → <span class="mono">_</span>), or <span class="mono">{y+}</span>.</div>
+              <div style="margin-top:4px"><b style="color:#e2e8f0">Generators:</b> <span class="mono">linspace(a,b,n)</span>, <span class="mono">logspace(a,b,n)</span>, <span class="mono">arange(a,b,step)</span></div>
+              <div style="margin-top:4px"><b style="color:#e2e8f0">Math &amp; stats:</b> <span class="mono">+ - * / ^</span>, <span class="mono">sin cos tan asin acos atan exp log log10 log2 sqrt abs pow min max sum mean len</span>, <span class="mono">pi</span>, <span class="mono">e</span></div>
+            </div>
+            <textarea id="dsFormula" class="inp mono" rows="3" spellcheck="false" placeholder="e.g. x = linspace(0, 10, 50);&#10;y = 2*x + 1;"></textarea>
+            <div class="row" style="margin-top:6px;gap:6px">
+              <button id="btnEvalFormula" class="btn sm">▶ Compute</button>
+              <span id="formulaStat" class="hint" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+            </div>
+          </div>
+          <div class="section" style="border-bottom:0">
+            <div class="sec-title">Plot Curve</div>
+            <div class="g2">
+              <div><label class="lbl">X variable</label><select id="dsVarX" class="inp"></select></div>
+              <div><label class="lbl">Y variable</label><select id="dsVarY" class="inp"></select></div>
+            </div>
+            <div class="row" style="margin-top:10px;gap:6px">
+              <button id="btnAddCurve" class="btn btn-primary sm" style="flex:1">＋ Add Curve to Plot</button>
+            </div>
           </div>
         </div>
         <div class="pane" id="pane-yaml">
@@ -266,6 +335,20 @@
   <input type="file" id="fileDir" webkitdirectory directory multiple hidden>
   <input type="file" id="fileYaml" accept=".yaml,.yml,.json" hidden>
   <input type="file" id="fileSwap" accept=".png,.jpg,.jpeg,.webp,image/*" hidden>
+  <input type="file" id="fileData" accept=".dat,.txt,.csv,.tsv,.plt,.mat,.h5,.hdf5" multiple hidden>
+  <div id="conflictModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="sec-title" style="margin-bottom:6px;color:#fbbf24">File already exists</div>
+      <div id="cfMsg" class="mono" style="font-size:11.5px;color:#e2e8f0;margin-bottom:12px;word-break:break-all"></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        <button type="button" class="btn sm" data-cf="skipAll">Skip All</button>
+        <button type="button" class="btn sm" data-cf="skip">Skip</button>
+        <button type="button" class="btn sm" data-cf="rename">Keep Both</button>
+        <button type="button" class="btn sm btn-amber" data-cf="replace">Replace</button>
+        <button type="button" class="btn sm btn-primary" data-cf="replaceAll">Replace All</button>
+      </div>
+    </div>
+  </div>
   <div id="toasts"></div>
 
 
