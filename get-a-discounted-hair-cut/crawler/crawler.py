@@ -9,6 +9,7 @@ data/coupons.json with currently active coupons only.
 import argparse
 import json
 import os
+import random
 import re
 import sys
 import time
@@ -18,6 +19,20 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import requests
 from bs4 import BeautifulSoup
+
+try:
+    from curl_cffi import requests as cffi_requests
+    HAS_CURL_CFFI = True
+except ImportError:
+    cffi_requests = None
+    HAS_CURL_CFFI = False
+
+try:
+    from playwright.sync_api import sync_playwright
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    sync_playwright = None
+    HAS_PLAYWRIGHT = False
 
 try:
     from scheduler import record_successful_crawl, should_crawl
@@ -30,20 +45,26 @@ COUPONS_JSON_PATH = os.path.join(DATA_DIR, "coupons.json")
 STATE_FILE_PATH = os.path.join(DATA_DIR, "schedule_state.json")
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/118.0.0.0 Safari/537.36"
-    ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
 }
 
 AJAX_HEADERS = {
-    "User-Agent": HEADERS["User-Agent"],
     "Accept": "application/json, text/javascript, */*; q=0.01",
     "X-Requested-With": "XMLHttpRequest",
 }
+
+BROWSER_PROFILES = ["chrome124", "chrome120", "safari17_0", "edge101"]
+BLOCKED_MARKERS = (
+    "Just a moment...",
+    "cf-browser-verification",
+    "Attention Required! | Cloudflare",
+    "Checking your browser before accessing",
+)
+PARKED_MARKERS = (
+    "namecheap.com/?utm_source=parkingpage",
+    "lander.parity.domains",
+)
 
 US_STATES_DICT = {
     "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR",
@@ -115,24 +136,173 @@ def parse_expiration_date(exp_str: str) -> datetime:
         return None
 
 
-def fetch_url(session: requests.Session, url: str, timeout: int = 8) -> str:
-    """Fetches text content from URL with timeout."""
-    try:
-        resp = session.get(url, headers=HEADERS, timeout=timeout)
-        if resp.status_code == 200:
-            return resp.text
-    except Exception as e:
-        pass
+def _is_blocked_response(status_code: int, text: str) -> bool:
+    """Detects HTTP block status or Cloudflare/bot challenge HTML."""
+    if status_code in (403, 429, 503):
+        return True
+    if text and len(text) < 25000:
+        return any(marker in text for marker in BLOCKED_MARKERS)
+    return False
+
+
+class SmartFetcher:
+    """
+    Human-like HTTP fetcher with browser TLS impersonation, cookie persistence,
+    Referer chaining, jitter, and headless Chromium (Playwright) fallback.
+    """
+
+    def __init__(self):
+        self.profile_idx = 0
+        self.session = self._new_http_session(BROWSER_PROFILES[0])
+        self.std_session = requests.Session()
+        self.last_url = None
+
+    def _new_http_session(self, profile: str):
+        if HAS_CURL_CFFI:
+            return cffi_requests.Session(impersonate=profile)
+        return requests.Session()
+
+    def _rotate_session(self):
+        self.profile_idx = (self.profile_idx + 1) % len(BROWSER_PROFILES)
+        profile = BROWSER_PROFILES[self.profile_idx]
+        old_cookies = self.session.cookies
+        self.session = self._new_http_session(profile)
+        try:
+            self.session.cookies.update(old_cookies)
+        except Exception:
+            pass
+        return profile
+
+    def polite_pause(self, min_s: float = 0.8, max_s: float = 2.0):
+        time.sleep(random.uniform(min_s, max_s))
+
+    def _fetch_with_playwright(self, url: str, timeout_ms: int = 25000) -> str:
+        """Fallback: render page in headless Chromium and sync cookies back."""
+        if not HAS_PLAYWRIGHT:
+            return None
+        print(f"[SmartFetcher] Escalating to headless Chromium fallback for {url}")
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context(
+                    viewport={"width": 1366, "height": 768},
+                    locale="en-US",
+                )
+                page = context.new_page()
+                resp = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+                page.wait_for_timeout(random.randint(1500, 3000))
+                html = page.content()
+                status = resp.status if resp else 200
+
+                # Sync cleared cookies back into HTTP session
+                for cookie in context.cookies():
+                    try:
+                        self.session.cookies.set(
+                            cookie["name"],
+                            cookie["value"],
+                            domain=cookie.get("domain", ""),
+                            path=cookie.get("path", "/"),
+                        )
+                    except Exception:
+                        pass
+
+                browser.close()
+                if not _is_blocked_response(status, html):
+                    return html
+                print(f"[SmartFetcher] Chromium fallback still blocked (HTTP {status}) on {url}")
+        except Exception as e:
+            print(f"[SmartFetcher] Chromium fallback error on {url}: {e}")
+        return None
+
+    def get(self, url: str, referer: str = None, timeout: int = 12, max_retries: int = 3) -> str:
+        """Fetches URL using TLS-impersonated HTTP, rotating profiles and falling back to Chromium."""
+        req_headers = dict(HEADERS)
+        ref = referer or self.last_url
+        if ref:
+            req_headers["Referer"] = ref
+
+        # Layer 1: TLS-impersonated HTTP (with profile rotation + backoff on 403/429/5xx)
+        for attempt in range(max_retries):
+            try:
+                resp = self.session.get(url, headers=req_headers, timeout=timeout)
+                if resp.status_code == 200 and not _is_blocked_response(resp.status_code, resp.text):
+                    self.last_url = url
+                    return resp.text
+
+                if resp.status_code in (403, 429, 502, 503, 504) or _is_blocked_response(resp.status_code, resp.text):
+                    retry_after = resp.headers.get("Retry-After")
+                    delay = (
+                        float(retry_after)
+                        if retry_after and retry_after.isdigit()
+                        else (1.5 * (2 ** attempt) + random.uniform(0.3, 1.0))
+                    )
+                    if attempt < max_retries - 1:
+                        new_profile = self._rotate_session()
+                        print(f"[SmartFetcher] HTTP {resp.status_code} on {url}; rotating to {new_profile} after {delay:.1f}s")
+                        time.sleep(min(delay, 15.0))
+                        continue
+                else:
+                    print(f"[Scraper] HTTP {resp.status_code} fetching {url}")
+                    return None
+            except Exception as e:
+                if attempt < max_retries - 1:
+                    time.sleep(1.5 * (2 ** attempt) + random.uniform(0.2, 0.8))
+                    continue
+                print(f"[Scraper] Request error fetching {url}: {e}")
+
+        # Fallback: try plain requests session once (some WAFs allow non-browser TLS)
+        try:
+            resp = self.std_session.get(url, headers=req_headers, timeout=timeout)
+            if resp.status_code == 200 and not _is_blocked_response(resp.status_code, resp.text):
+                self.last_url = url
+                return resp.text
+        except Exception:
+            pass
+
+        # Layer 2: Headless Chromium fallback
+        html = self._fetch_with_playwright(url)
+        if html:
+            self.last_url = url
+            return html
+        return None
+
+
+def fetch_url(session_or_fetcher, url: str, timeout: int = 10, max_retries: int = 3) -> str:
+    """Fetches text content from URL using SmartFetcher or requests.Session with 429/5xx backoff."""
+    if isinstance(session_or_fetcher, SmartFetcher):
+        return session_or_fetcher.get(url, timeout=timeout, max_retries=max_retries)
+
+    for attempt in range(max_retries):
+        try:
+            resp = session_or_fetcher.get(url, headers=HEADERS, timeout=timeout)
+            if resp.status_code == 200:
+                return resp.text
+            if resp.status_code in (429, 502, 503, 504) and attempt < max_retries - 1:
+                retry_after = resp.headers.get("Retry-After")
+                delay = float(retry_after) if retry_after and retry_after.isdigit() else (1.5 * (2 ** attempt))
+                time.sleep(min(delay, 15.0))
+                continue
+            print(f"[Scraper] HTTP {resp.status_code} fetching {url}")
+            return None
+        except Exception as e:
+            if attempt < max_retries - 1:
+                time.sleep(1.5 * (2 ** attempt))
+                continue
+            print(f"[Scraper] Request error fetching {url}: {e}")
     return None
 
 
-def scrape_greatclipscoupons(session: requests.Session) -> list:
-    """Scrapes greatclipscoupons.org for candidate offer links."""
+def scrape_greatclipscoupons(fetcher) -> list:
+    """Scrapes greatclipscoupons.org for candidate offer links (skips quietly if parked)."""
     start_url = "https://greatclipscoupons.org/"
     print(f"[Scraper] Scanning {start_url} ...")
-    html = fetch_url(session, start_url)
+    html = fetch_url(fetcher, start_url)
     if not html:
         print("[Scraper] Warning: Failed to reach greatclipscoupons.org root.")
+        return []
+
+    if any(marker in html for marker in PARKED_MARKERS):
+        print("[Scraper] greatclipscoupons.org is currently a parked domain; skipping.")
         return []
 
     soup = BeautifulSoup(html, "html.parser")
@@ -175,17 +345,89 @@ def scrape_greatclipscoupons(session: requests.Session) -> list:
     return list(candidates.values())
 
 
-def scrape_dealsfinders(session: requests.Session) -> list:
-    """Scrapes dealsfinders.com across all state coupon directories."""
+def _extract_dealsfinders_coupons(page_soup: BeautifulSoup, default_state: str = "") -> list:
+    """Extracts Great Clips offer candidates from a DealsFinders BeautifulSoup page."""
+    found = []
+    for a_tag in page_soup.find_all("a", href=True):
+        href = a_tag["href"].strip()
+        if "offers.greatclips.com" not in href:
+            continue
+
+        try:
+            parsed_href = urlparse(href)
+            query_params = parse_qs(parsed_href.query)
+
+            target_url = None
+            if "target" in query_params:
+                target_url = query_params["target"][0]
+            elif "offers.greatclips.com" in parsed_href.netloc:
+                target_url = f"{parsed_href.scheme}://{parsed_href.netloc}{parsed_href.path}"
+
+            if not target_url or "offers.greatclips.com" not in target_url:
+                m = re.search(r"target=([^&]+)", href)
+                if m:
+                    target_url = unquote(m.group(1))
+
+            if target_url and "offers.greatclips.com" in target_url:
+                clean_url = target_url.split("?")[0].rstrip("/")
+                code = clean_url.split("/")[-1]
+                if code and len(code) >= 4:
+                    loc = query_params.get("loc", [None])[0]
+                    if loc:
+                        loc = unquote(loc).replace("Great Clips", "").strip(", - ")
+
+                    val = query_params.get("val", [None])[0]
+                    price = None
+                    if val:
+                        val_clean = unquote(val).strip()
+                        price_m = re.search(r"\$\d+\.?\d*", val_clean)
+                        price = price_m.group(0) if price_m else val_clean
+
+                    state_code = default_state or extract_state_code(loc or "")
+                    found.append({
+                        "code": code,
+                        "url": clean_url,
+                        "price": price,
+                        "location": loc,
+                        "state": state_code,
+                        "source": "dealsfinders",
+                    })
+        except Exception:
+            continue
+    return found
+
+
+def scrape_dealsfinders(fetcher: SmartFetcher) -> list:
+    """Scrapes dealsfinders.com root, hub, and state directories sequentially like a human browser."""
     base_url = "https://dealsfinders.com/coupons/"
     print(f"[Scraper] Scanning {base_url} ...")
-    html = fetch_url(session, base_url)
+    html = fetcher.get(base_url, referer="https://www.google.com/")
     if not html:
         print("[Scraper] Warning: Failed to reach DealsFinders root.")
         return []
 
     soup = BeautifulSoup(html, "html.parser")
+    candidates = {}
+
+    def merge_items(items):
+        for item in items:
+            code = item["code"]
+            if code not in candidates:
+                candidates[code] = item
+            else:
+                exist = candidates[code]
+                if not exist.get("location") and item.get("location"):
+                    exist["location"] = item["location"]
+                if not exist.get("price") and item.get("price"):
+                    exist["price"] = item["price"]
+                if not exist.get("state") and item.get("state"):
+                    exist["state"] = item["state"]
+
+    # Extract coupons directly from the root page (#dfgc-location-root)
+    merge_items(_extract_dealsfinders_coupons(soup))
+
     state_pages = set()
+    extra_pages = set()
 
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
@@ -197,102 +439,52 @@ def scrape_dealsfinders(session: requests.Session) -> list:
                 if slug in US_STATES_DICT:
                     full_link = f"https://dealsfinders.com/coupons/{parts[1]}/"
                     state_pages.add((full_link, slug, US_STATES_DICT[slug]))
+            elif (
+                parsed.netloc.endswith("dealsfinders.com")
+                and "great-clips-coupons" in parsed.path.lower()
+            ):
+                extra_pages.add(f"https://dealsfinders.com{parsed.path}")
         except Exception:
             continue
 
-    print(f"[Scraper] Found {len(state_pages)} state pages on DealsFinders.")
-    candidates = {}
+    print(f"[Scraper] Found {len(state_pages)} state pages and {len(extra_pages)} hub page(s) on DealsFinders.")
 
-    def process_state_page(page_info):
-        url, slug, state_code = page_info
-        page_html = fetch_url(session, url)
-        if not page_html:
-            return []
-        page_soup = BeautifulSoup(page_html, "html.parser")
-        found = []
+    # Browse hub and state pages sequentially with human-like jitter and Referer chaining
+    for hub_url in sorted(extra_pages):
+        fetcher.polite_pause(0.8, 2.0)
+        hub_html = fetcher.get(hub_url, referer=base_url)
+        if hub_html:
+            merge_items(_extract_dealsfinders_coupons(BeautifulSoup(hub_html, "html.parser")))
 
-        for a_tag in page_soup.find_all("a", href=True):
-            href = a_tag["href"].strip()
-            if "offers.greatclips.com" not in href:
-                continue
-
-            try:
-                parsed_href = urlparse(href)
-                query_params = parse_qs(parsed_href.query)
-
-                target_url = None
-                if "target" in query_params:
-                    target_url = query_params["target"][0]
-                elif "offers.greatclips.com" in parsed_href.netloc:
-                    target_url = f"{parsed_href.scheme}://{parsed_href.netloc}{parsed_href.path}"
-
-                if not target_url or "offers.greatclips.com" not in target_url:
-                    # Check regex match for encoded target
-                    m = re.search(r"target=([^&]+)", href)
-                    if m:
-                        target_url = unquote(m.group(1))
-
-                if target_url and "offers.greatclips.com" in target_url:
-                    clean_url = target_url.split("?")[0].rstrip("/")
-                    code = clean_url.split("/")[-1]
-                    if code and len(code) >= 4:
-                        loc = query_params.get("loc", [None])[0]
-                        if loc:
-                            loc = unquote(loc).replace("Great Clips", "").strip(", - ")
-
-                        val = query_params.get("val", [None])[0]
-                        price = None
-                        if val:
-                            val_clean = unquote(val).strip()
-                            price_m = re.search(r"\$\d+\.?\d*", val_clean)
-                            price = price_m.group(0) if price_m else val_clean
-
-                        found.append({
-                            "code": code,
-                            "url": clean_url,
-                            "price": price,
-                            "location": loc,
-                            "state": state_code,
-                            "source": "dealsfinders",
-                        })
-            except Exception:
-                continue
-        return found
-
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        futures = {executor.submit(process_state_page, info): info for info in state_pages}
-        for fut in as_completed(futures):
-            for item in fut.result():
-                code = item["code"]
-                if code not in candidates:
-                    candidates[code] = item
-                else:
-                    # Enrich existing
-                    exist = candidates[code]
-                    if not exist.get("location") and item.get("location"):
-                        exist["location"] = item["location"]
-                    if not exist.get("price") and item.get("price"):
-                        exist["price"] = item["price"]
-                    if not exist.get("state") and item.get("state"):
-                        exist["state"] = item["state"]
+    for url, slug, state_code in sorted(state_pages):
+        fetcher.polite_pause(0.8, 2.0)
+        page_html = fetcher.get(url, referer=base_url)
+        if page_html:
+            merge_items(_extract_dealsfinders_coupons(BeautifulSoup(page_html, "html.parser"), default_state=state_code))
 
     print(f"[Scraper] Extracted {len(candidates)} unique candidates from DealsFinders.")
     return list(candidates.values())
 
 
-def check_redemption_status(session: requests.Session, code: str) -> bool:
-    """Checks live redemption_status API for a specific Great Clips code."""
+def check_redemption_status(session: requests.Session, code: str, max_retries: int = 3) -> bool:
+    """Checks live redemption_status API for a specific Great Clips code with 429/5xx retry."""
     url = f"https://offers.greatclips.com/{code}/redemption_status"
-    try:
-        resp = session.post(url, headers=AJAX_HEADERS, timeout=6)
-        if resp.status_code == 422 or resp.status_code != 200:
+    for attempt in range(max_retries):
+        try:
+            resp = session.post(url, headers=AJAX_HEADERS, timeout=6)
+            if resp.status_code == 200:
+                data = resp.json()
+                return data.get("status_text") == "ok"
+            if resp.status_code in (429, 502, 503, 504) and attempt < max_retries - 1:
+                time.sleep(1.5 * (2 ** attempt))
+                continue
             return False
-        data = resp.json()
-        if data.get("status_text") == "ok":
-            return True
-        return False
-    except Exception:
-        return False
+        except Exception:
+            if attempt < max_retries - 1:
+                time.sleep(1.0 * (2 ** attempt))
+                continue
+            return False
+    return False
 
 
 def validate_and_enrich_candidate(session: requests.Session, candidate: dict) -> dict:
@@ -375,19 +567,15 @@ def run_full_crawl(output_path: str = COUPONS_JSON_PATH) -> list:
     print(f"\n==========================================")
     print(f"[Crawler] Starting Great Clips Coupon Crawl")
     print(f"[Crawler] Time: {datetime.now(timezone.utc).isoformat()}")
+    print(f"[Crawler] TLS Impersonation: {'curl_cffi' if HAS_CURL_CFFI else 'requests'} | Browser Fallback: {'playwright' if HAS_PLAYWRIGHT else 'disabled'}")
     print(f"==========================================\n")
 
+    fetcher = SmartFetcher()
     session = requests.Session()
 
-    # Step 1: Scrape both sources concurrently
-    gcc_results = []
-    df_results = []
-
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        fut_gcc = executor.submit(scrape_greatclipscoupons, session)
-        fut_df = executor.submit(scrape_dealsfinders, session)
-        gcc_results = fut_gcc.result()
-        df_results = fut_df.result()
+    # Step 1: Scrape sources (GCC uses lightweight session, DealsFinders uses human-paced SmartFetcher)
+    gcc_results = scrape_greatclipscoupons(session)
+    df_results = scrape_dealsfinders(fetcher)
 
     # Step 2: Merge candidates by coupon code
     candidates_map = {}
@@ -410,6 +598,10 @@ def run_full_crawl(output_path: str = COUPONS_JSON_PATH) -> list:
 
     candidates = list(candidates_map.values())
     print(f"\n[Crawler] Discovered {len(candidates)} total candidates to validate.")
+
+    if not candidates:
+        print("[Crawler] Warning: 0 candidates discovered (all sources blocked or unreachable). Preserving existing coupons.json and schedule_state.json.")
+        return []
 
     # Step 3: Validate active coupons concurrently
     active_coupons = []

@@ -42,6 +42,7 @@ jobs:
           if [ -f get-a-discounted-hair-cut/crawler/requirements.txt ]; then
             pip install -r get-a-discounted-hair-cut/crawler/requirements.txt
           fi
+          python -m playwright install chromium --with-deps
 
       - name: Run Crawler Service
         id: crawler
