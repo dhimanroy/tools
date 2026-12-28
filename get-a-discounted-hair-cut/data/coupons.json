@@ -1,15 +1,15 @@
 {
-  "lastUpdated": "2026-12-23T13:29:39Z",
-  "totalActive": 324,
+  "lastUpdated": "2026-12-28T16:01:28Z",
+  "totalActive": 299,
   "coupons": [
     {
-      "code": "6CbHTJT",
-      "price": "$9.99",
-      "location": "Clanton Walmart at 1308 Woodfin Ln in Clanton, AL",
+      "code": "79rfRRN",
+      "price": "$12.99",
+      "location": "Pike Road at 9556 Vaughn Road in Pike Road, AL",
       "state": "AL",
-      "city": "Clanton",
+      "city": "Pike Road",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/6CbHTJT",
+      "url": "https://offers.greatclips.com/79rfRRN",
       "source": "dealsfinders"
     },
     {
@@ -63,13 +63,23 @@
       "source": "dealsfinders"
     },
     {
-      "code": "4yWASyd",
+      "code": "1w4Pz4R",
       "price": "$10.99",
-      "location": "Safeway Plaza at 6330 E Golf Links Rd in Tucson, AZ",
+      "location": "Silverstone at 754 S Valvista Dr in Gilbert, AZ",
+      "state": "AZ",
+      "city": "Gilbert",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/1w4Pz4R",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "24Cd4Y4",
+      "price": "$10.99",
+      "location": "River Park at 5095 N La Canada Dr in Tucson, AZ",
       "state": "AZ",
       "city": "Tucson",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/4yWASyd",
+      "url": "https://offers.greatclips.com/24Cd4Y4",
       "source": "dealsfinders"
     },
     {
@@ -83,6 +93,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "6VTfs6G",
+      "price": "$10.99",
+      "location": "Rita Ranch at 9040 E Valencia Rd in Tucson, AZ",
+      "state": "AZ",
+      "city": "Tucson",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/6VTfs6G",
+      "source": "dealsfinders"
+    },
+    {
       "code": "7H6SDWl",
       "price": "$7.99",
       "location": "The Park at 1245 W Chandler Blvd in Chandler, AZ",
@@ -90,6 +110,26 @@
       "city": "Chandler",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/7H6SDWl",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "7WFdQev",
+      "price": "$10.99",
+      "location": "Lake Havasu Bashas at 3269 Maricopa Ave in Lake Havasu City, AZ",
+      "state": "AZ",
+      "city": "Lake Havasu City",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/7WFdQev",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "9J5dkhu",
+      "price": "$10.99",
+      "location": "Shoppes at Camp Lowell at 3225 N Swan Rd in Tucson, AZ",
+      "state": "AZ",
+      "city": "Tucson",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/9J5dkhu",
       "source": "dealsfinders"
     },
     {
@@ -113,63 +153,83 @@
       "source": "dealsfinders"
     },
     {
-      "code": "Bg9v7Gx",
+      "code": "A645n8U",
       "price": "$10.99",
-      "location": "Rancho Sahuarita Marketplace at 15990 S Rancho Sahuarita Blvd in Sahuarita, AZ",
+      "location": "Foothills Safeway Center at 1334 East Chandler Boulevard in Phoenix, AZ",
       "state": "AZ",
-      "city": "Sahuarita",
+      "city": "Phoenix",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/Bg9v7Gx",
+      "url": "https://offers.greatclips.com/A645n8U",
       "source": "dealsfinders"
     },
     {
-      "code": "CfBUTgY",
+      "code": "AahUSEc",
       "price": "$10.99",
-      "location": "Broadway East Plaza at 8804 E Broadway Blvd in Tucson, AZ",
+      "location": "Shops at Lake Havasu at 5601 Hwy 95 N in Lake Havasu, AZ",
       "state": "AZ",
-      "city": "Tucson",
+      "city": "Lake Havasu",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/CfBUTgY",
+      "url": "https://offers.greatclips.com/AahUSEc",
       "source": "dealsfinders"
     },
     {
-      "code": "HFZy9EK",
+      "code": "B1FRnVb",
       "price": "$10.99",
-      "location": "River Park at 5095 N La Canada Dr in Tucson, AZ",
+      "location": "Cortaro Ranch at 5730 W Cortaro Farms Rd in Tucson, AZ",
       "state": "AZ",
       "city": "Tucson",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/HFZy9EK",
+      "url": "https://offers.greatclips.com/B1FRnVb",
       "source": "dealsfinders"
     },
     {
-      "code": "Kq9SgZ0",
+      "code": "BPbiuKC",
       "price": "$10.99",
-      "location": "El Dorado Village at 1101 N Wilmot Rd in Tucson, AZ",
+      "location": "Surprise Crossing at 13794 W Waddell Rd in Surprise, AZ",
       "state": "AZ",
-      "city": "Tucson",
+      "city": "Surprise",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/Kq9SgZ0",
+      "url": "https://offers.greatclips.com/BPbiuKC",
       "source": "dealsfinders"
     },
     {
-      "code": "Og5VimQ",
+      "code": "DigiBRn",
       "price": "$10.99",
-      "location": "Rita Ranch at 9040 E Valencia Rd in Tucson, AZ",
+      "location": "Falcon Gateway at 4425 E McKellips Rd in Mesa, AZ",
       "state": "AZ",
-      "city": "Tucson",
+      "city": "Mesa",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/Og5VimQ",
+      "url": "https://offers.greatclips.com/DigiBRn",
       "source": "dealsfinders"
     },
     {
-      "code": "Tu0ARDv",
+      "code": "M7xADyn",
       "price": "$10.99",
-      "location": "Shoppes at 1st and Roger at 4016 N 1st Ave in Tucson, AZ",
+      "location": "Super Target Center at 831 S Cotton Ln in Goodyear, AZ",
       "state": "AZ",
-      "city": "Tucson",
+      "city": "Goodyear",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/Tu0ARDv",
+      "url": "https://offers.greatclips.com/M7xADyn",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "S9aDg5N",
+      "price": "$10.99",
+      "location": "Shoppes at Tangerine Crossing at 12060 N Thornydale Rd in Marana, AZ",
+      "state": "AZ",
+      "city": "Marana",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/S9aDg5N",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "TYewaDL",
+      "price": "$10.99",
+      "location": "North Mesa Plaza at 2706 E University Dr in Mesa, AZ",
+      "state": "AZ",
+      "city": "Mesa",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/TYewaDL",
       "source": "dealsfinders"
     },
     {
@@ -183,13 +243,33 @@
       "source": "dealsfinders"
     },
     {
-      "code": "VaRPZjx",
+      "code": "abNqTN0",
       "price": "$10.99",
-      "location": "Shoppes at Tangerine Crossing at 12060 N Thornydale Rd in Marana, AZ",
+      "location": "Rancho Sahuarita Marketplace at 15990 S Rancho Sahuarita Blvd in Sahuarita, AZ",
       "state": "AZ",
-      "city": "Marana",
+      "city": "Sahuarita",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/VaRPZjx",
+      "url": "https://offers.greatclips.com/abNqTN0",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "dPzcBIB",
+      "price": "$9.99",
+      "location": "Village Center at 4312 E Cactus Rd in Phoenix, AZ",
+      "state": "AZ",
+      "city": "Phoenix",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/dPzcBIB",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "gVHf9NX",
+      "price": "$10.99",
+      "location": "Twin Peaks at 9110 N Silverbell Rd in Tucson, AZ",
+      "state": "AZ",
+      "city": "Tucson",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/gVHf9NX",
       "source": "dealsfinders"
     },
     {
@@ -203,6 +283,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "lzvbhJm",
+      "price": "$10.99",
+      "location": "Patterson Landing at 1672 E Guadalupe Rd in Gilbert, AZ",
+      "state": "AZ",
+      "city": "Gilbert",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/lzvbhJm",
+      "source": "dealsfinders"
+    },
+    {
       "code": "mJ8Q92q",
       "price": "$7.99",
       "location": "Chandler Village Center at 3415 W Frye Rd in Chandler, AZ",
@@ -213,13 +303,23 @@
       "source": "dealsfinders"
     },
     {
-      "code": "pSJlTIe",
+      "code": "qtN3sd7",
       "price": "$10.99",
-      "location": "Cortaro Ranch at 5730 W Cortaro Farms Rd in Tucson, AZ",
+      "location": "El Dorado Village at 1101 N Wilmot Rd in Tucson, AZ",
       "state": "AZ",
       "city": "Tucson",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/pSJlTIe",
+      "url": "https://offers.greatclips.com/qtN3sd7",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "qyfdWL0",
+      "price": "$10.99",
+      "location": "Villago Marketplace at 2820 N Pinal Ave in Casa Grande, AZ",
+      "state": "AZ",
+      "city": "Casa Grande",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/qyfdWL0",
       "source": "dealsfinders"
     },
     {
@@ -233,33 +333,23 @@
       "source": "dealsfinders"
     },
     {
-      "code": "tY0Ki5O",
+      "code": "tlJ3GZM",
       "price": "$10.99",
-      "location": "Golder Ranch at 15270 N Oracle Rd in Tucson, AZ",
+      "location": "Madera Village at 9121 E Tanque Verde Road in Tucson, AZ",
       "state": "AZ",
       "city": "Tucson",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/tY0Ki5O",
+      "url": "https://offers.greatclips.com/tlJ3GZM",
       "source": "dealsfinders"
     },
     {
-      "code": "w8fFKp1",
-      "price": "$10.99",
-      "location": "Rooney Ranch at 10515 N Oracle Rd in Oro Valley, AZ",
-      "state": "AZ",
-      "city": "Oro Valley",
+      "code": "1FGFnWx",
+      "price": "$14.99",
+      "location": "El Cerrito Plaza at 4030 El Cerrito Plaza in El Cerrito, CA",
+      "state": "CA",
+      "city": "El Cerrito",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/w8fFKp1",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "xViDZof",
-      "price": "$10.99",
-      "location": "Twin Peaks at 9110 N Silverbell Rd in Tucson, AZ",
-      "state": "AZ",
-      "city": "Tucson",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/xViDZof",
+      "url": "https://offers.greatclips.com/1FGFnWx",
       "source": "dealsfinders"
     },
     {
@@ -283,16 +373,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "BJHjOSx",
-      "price": "$12.99",
-      "location": "Promenade at Downey at 12214 Lakewood Blvd in Downey, CA",
-      "state": "CA",
-      "city": "Downey",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/BJHjOSx",
-      "source": "dealsfinders"
-    },
-    {
       "code": "BPxNfhv",
       "price": "$12.99",
       "location": "Lowe's Livermore at 4227 1st St in Livermore, CA",
@@ -300,26 +380,6 @@
       "city": "Livermore",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/BPxNfhv",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "CnsxyYM",
-      "price": "$14.99",
-      "location": "Clayton Station at 5435-G Clayton Rd in Clayton, CA",
-      "state": "CA",
-      "city": "Clayton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/CnsxyYM",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "E80CEph",
-      "price": "$19.99",
-      "location": "Montgomery Village at 750 Farmers Ln in Santa Rosa, CA",
-      "state": "CA",
-      "city": "Santa Rosa",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/E80CEph",
       "source": "dealsfinders"
     },
     {
@@ -353,16 +413,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "HPIWRq8",
-      "price": "$11.99",
-      "location": "Muir Station - 542 Center Ave in Martinez, CA",
-      "state": "CA",
-      "city": "Martinez",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/HPIWRq8",
-      "source": "dealsfinders"
-    },
-    {
       "code": "HRbFhJt",
       "price": "$7.00",
       "location": "Park West Place at 10734 Trinity Parkway in Stockton, CA",
@@ -373,16 +423,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "KOW3v4F",
-      "price": "$12.99",
-      "location": "Tustin Legacy at 15160 Kensington Park Dr in Tustin, CA",
-      "state": "CA",
-      "city": "Tustin",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/KOW3v4F",
-      "source": "dealsfinders"
-    },
-    {
       "code": "KqgKWbC",
       "price": "$7.00",
       "location": "Waterman Village Shopping Center at 2401 Waterman Blvd in Fairfield, CA",
@@ -390,16 +430,6 @@
       "city": "Fairfield",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/KqgKWbC",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "MsJAUZJ",
-      "price": "$11.99",
-      "location": "Diablo Plaza - 2491 San Ramon Valley Blvd in San Ramon, CA",
-      "state": "CA",
-      "city": "San Ramon",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/MsJAUZJ",
       "source": "dealsfinders"
     },
     {
@@ -473,6 +503,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "W9rUcqq",
+      "price": "$15.99",
+      "location": "Pinole Vista Crossing at 1386 Fitzgerald Dr in Pinole, CA",
+      "state": "CA",
+      "city": "Pinole",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/W9rUcqq",
+      "source": "dealsfinders"
+    },
+    {
       "code": "Wa219j8",
       "price": "$15.99",
       "location": "Pinole Vista Crossing at 1386 Fitzgerald Dr in Pinole, CA",
@@ -480,6 +520,16 @@
       "city": "Pinole",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/Wa219j8",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "X90LDdR",
+      "price": "$16.99",
+      "location": "Orinda Village at 1 Camino Sobrante in Orinda, CA",
+      "state": "CA",
+      "city": "Orinda",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/X90LDdR",
       "source": "dealsfinders"
     },
     {
@@ -500,6 +550,16 @@
       "city": "Pleasanton",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/YymMP6N",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "Z8LnNme",
+      "price": "$12.99",
+      "location": "El Cerrito Plaza at 4030 El Cerrito Plaza in El Cerrito, CA",
+      "state": "CA",
+      "city": "El Cerrito",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/Z8LnNme",
       "source": "dealsfinders"
     },
     {
@@ -583,16 +643,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "iIbokbT",
-      "price": "$12.99",
-      "location": "Newland Center at 19670 Beach Blvd in Huntington Beach, CA",
-      "state": "CA",
-      "city": "Huntington Beach",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/iIbokbT",
-      "source": "dealsfinders"
-    },
-    {
       "code": "lc6G2E5",
       "price": "$7.00",
       "location": "Galt Village Center at 10444 Twin Cities Rd in Galt, CA",
@@ -610,16 +660,6 @@
       "city": "Lodi",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/m5llOLi",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "nNEiQbu",
-      "price": "$19.99",
-      "location": "Annadel Shopping Center at 2700 Yulupa Ave in Santa Rosa, CA",
-      "state": "CA",
-      "city": "Santa Rosa",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/nNEiQbu",
       "source": "dealsfinders"
     },
     {
@@ -643,26 +683,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "sz7Qo9A",
-      "price": "$12.99",
-      "location": "University Plaza - 18427 Nordhoff St in Northridge, CA",
-      "state": "CA",
-      "city": "Northridge",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/sz7Qo9A",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "to53UxP",
-      "price": "$14.99",
-      "location": "Empire Shopping Center at 5887-K Lone Tree Way in Antioch, CA",
-      "state": "CA",
-      "city": "Antioch",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/to53UxP",
-      "source": "dealsfinders"
-    },
-    {
       "code": "ucG3py4",
       "price": "$19.99",
       "location": "Novato Fair S",
@@ -683,16 +703,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "v7zkfRD",
-      "price": "$12.99",
-      "location": "Brook-Adams Huntington Beach at 9842 Adams Ave in Huntington Beach, CA",
-      "state": "CA",
-      "city": "Huntington Beach",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/v7zkfRD",
-      "source": "dealsfinders"
-    },
-    {
       "code": "wGqrYaG",
       "price": "$17.99",
       "location": "Scotts Valley Square at 266 Mt Hermon Rd in Scotts Valley, CA",
@@ -703,16 +713,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "x8p68wM",
-      "price": "$14.99",
-      "location": "The Courtyard at 2186 Contra Costa Blvd in Pleasant Hill, CA",
-      "state": "CA",
-      "city": "Pleasant Hill",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/x8p68wM",
-      "source": "dealsfinders"
-    },
-    {
       "code": "xWVDMa1",
       "price": "$14.99",
       "location": "The Crossings-Antioch at 3457 Deer Valley Rd in Antioch, CA",
@@ -720,6 +720,16 @@
       "city": "Antioch",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/xWVDMa1",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "zHFLr5z",
+      "price": "$16.99",
+      "location": "Ygnacio Plaza at 1833 Ygnacio Valley Rd in Walnut Creek, CA",
+      "state": "CA",
+      "city": "Walnut Creek",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/zHFLr5z",
       "source": "dealsfinders"
     },
     {
@@ -773,16 +783,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "CrPpK3E",
-      "price": "$13.99",
-      "location": "Grand Junction area  salons",
-      "state": "CO",
-      "city": "",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/CrPpK3E",
-      "source": "dealsfinders"
-    },
-    {
       "code": "MlbVb9J",
       "price": "$7.00",
       "location": "Hilltop Village 2 at 4243 E 136th Ave in Thornton, CO",
@@ -820,16 +820,6 @@
       "city": "Highlands Ranch",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/kRmrJ68",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "nkMKksK",
-      "price": "$14.99",
-      "location": "Hancock Plaza at 2850 S Academy Blvd in Colorado Springs, CO",
-      "state": "CO",
-      "city": "Colorado Springs",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/nkMKksK",
       "source": "dealsfinders"
     },
     {
@@ -933,6 +923,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "P1L8hcO",
+      "price": "$12.99",
+      "location": "Shoppes of Eagle Ridge at 7965 State Rd 50 in Groveland, FL",
+      "state": "FL",
+      "city": "Groveland",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/P1L8hcO",
+      "source": "dealsfinders"
+    },
+    {
       "code": "RpKmL9l",
       "price": "$14.99",
       "location": "Deerwood Village Mall at 9936 Old Baymeadows Rd in Jacksonville, FL",
@@ -953,13 +953,13 @@
       "source": "dealsfinders"
     },
     {
-      "code": "b3uVvwF",
-      "price": "$9.99",
-      "location": "Pineda Landings at 6395 N Wickham Rd in Melbourne, FL",
+      "code": "cJ9V1Ve",
+      "price": "$10.99",
+      "location": "Rockledge Square at 1880 Hwy 1 South in Rockledge, FL",
       "state": "FL",
-      "city": "Melbourne",
+      "city": "Rockledge",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/b3uVvwF",
+      "url": "https://offers.greatclips.com/cJ9V1Ve",
       "source": "dealsfinders"
     },
     {
@@ -1573,23 +1573,23 @@
       "source": "dealsfinders"
     },
     {
-      "code": "4e4sfmP",
-      "price": "$10.00",
-      "location": "Caldwell at 2713 Blaine St in Caldwell, ID",
+      "code": "56RQNiD",
+      "price": "$5.00",
+      "location": "Albertsons-Star at 200 N Highbrook Way in Star, ID",
       "state": "ID",
-      "city": "Caldwell",
+      "city": "Star",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/4e4sfmP",
+      "url": "https://offers.greatclips.com/56RQNiD",
       "source": "dealsfinders"
     },
     {
-      "code": "nQuc9cj",
-      "price": "$10.00",
-      "location": "Caldwell Shops on the Boulevard at 5205 Cleveland Blvd in Caldwell, ID",
-      "state": "ID",
-      "city": "Caldwell",
+      "code": "awU4nIA",
+      "price": "$5.00",
+      "location": "Savannah Crossing at 2902 Kirk Rd in Aurora, IL",
+      "state": "IL",
+      "city": "Aurora",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/nQuc9cj",
+      "url": "https://offers.greatclips.com/awU4nIA",
       "source": "dealsfinders"
     },
     {
@@ -1703,6 +1703,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "iyPWcB2",
+      "price": "$3.00",
+      "location": "County Square Shopping Center at 60 Martha Layne Collins Blvd in Cold Spring, KY",
+      "state": "KY",
+      "city": "Cold Spring",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/iyPWcB2",
+      "source": "dealsfinders"
+    },
+    {
       "code": "n0n8Doi",
       "price": "$12.99",
       "location": "Wilson and Muir Plaza at 100 W John Rowan Blvd in Bardstown, KY",
@@ -1710,6 +1720,16 @@
       "city": "Bardstown",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/n0n8Doi",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "3N4nanr",
+      "price": "$6.99",
+      "location": "Riverside Landing at 81 Coggeshall St in New Bedford, MA",
+      "state": "MA",
+      "city": "New Bedford",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/3N4nanr",
       "source": "dealsfinders"
     },
     {
@@ -1723,16 +1743,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "BUGnwkD",
-      "price": "$4.99",
-      "location": "Riverside Landing at 81 Coggeshall St in New Bedford, MA",
-      "state": "MA",
-      "city": "New Bedford",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/BUGnwkD",
-      "source": "dealsfinders"
-    },
-    {
       "code": "ZhsXrvl",
       "price": "$6.99",
       "location": "RK Center Marlborough at 197 Boston Post Rd W in Marlborough, MA",
@@ -1740,26 +1750,6 @@
       "city": "Marlborough",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/ZhsXrvl",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "aOvim8C",
-      "price": "$4.99",
-      "location": "RK Center - Fall River at 4171 North Main Street in Fall River, MA",
-      "state": "MA",
-      "city": "Fall River",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/aOvim8C",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "i6y20ft",
-      "price": "$4.99",
-      "location": "RK Center Marlborough at 197 Boston Post Rd W in Marlborough, MA",
-      "state": "MA",
-      "city": "Marlborough",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/i6y20ft",
       "source": "dealsfinders"
     },
     {
@@ -1773,11 +1763,21 @@
       "source": "dealsfinders"
     },
     {
+      "code": "jiQ65tx",
+      "price": "$6.99",
+      "location": "RK Center - Fall River at 4171 North Main Street in Fall River, MA",
+      "state": "MA",
+      "city": "Fall River",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/jiQ65tx",
+      "source": "dealsfinders"
+    },
+    {
       "code": "3sFEPPv",
       "price": "$4.99",
-      "location": "Fullerton Plaza at 7927 Belair Rd in Baltimore, MD",
+      "location": "Fullerton Plaza at 7927 Belair Rd in Nottingham, MD",
       "state": "MD",
-      "city": "Baltimore",
+      "city": "Nottingham",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/3sFEPPv",
       "source": "dealsfinders"
@@ -1785,61 +1785,11 @@
     {
       "code": "Ds7Eoe6",
       "price": "$4.99",
-      "location": "Fullerton Plaza at 7927 Belair Rd in Baltimore, MD",
+      "location": "Fullerton Plaza at 7927 Belair Rd in Nottingham, MD",
       "state": "MD",
-      "city": "Baltimore",
+      "city": "Nottingham",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/Ds7Eoe6",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "G8gJ9Xq",
-      "price": "$9.99",
-      "location": "Berkley Square - 28983 Woodward Ave in Berkley, MI",
-      "state": "MI",
-      "city": "Berkley",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/G8gJ9Xq",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "owzDUDn",
-      "price": "$9.99",
-      "location": "Sterling Heights Retail Center - 2132 Metropolitan Parkway in Sterling Heights, MI",
-      "state": "MI",
-      "city": "Sterling Heights",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/owzDUDn",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "BzhVIXE",
-      "price": "$11.99",
-      "location": "Aurora Village Center at 1611 County Rd 42 W in Burnsville, MN",
-      "state": "MN",
-      "city": "Burnsville",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/BzhVIXE",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "dwn1IQK",
-      "price": "$11.99",
-      "location": "Nicollet Plaza at 270 E Travelers Trail in Burnsville, MN",
-      "state": "MN",
-      "city": "Burnsville",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/dwn1IQK",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "RqZLnDn",
-      "price": "$9.99",
-      "location": "Rouses Center - 1701 Mississippi 43 North in Picayune, MS",
-      "state": "MS",
-      "city": "Picayune",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/RqZLnDn",
       "source": "dealsfinders"
     },
     {
@@ -1850,16 +1800,6 @@
       "city": "Whitsett",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/fE7HVJo",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "wCX6fHE",
-      "price": "$5.00",
-      "location": "Creekside Crossing at 424 E Six Forks Rd in Raleigh, NC",
-      "state": "NC",
-      "city": "Raleigh",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/wCX6fHE",
       "source": "dealsfinders"
     },
     {
@@ -1883,213 +1823,13 @@
       "source": "dealsfinders"
     },
     {
-      "code": "1IOpb1C",
-      "price": "$10.99",
-      "location": "Wigwam Center at 126 N Stephanie St in Henderson, NV",
+      "code": "W9PDPvq",
+      "price": "$12.99",
+      "location": "Elko Junction at 2519 Mountain City Highway in Elko, NV",
       "state": "NV",
-      "city": "Henderson",
+      "city": "Elko",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/1IOpb1C",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "1OJXMr6",
-      "price": "$10.99",
-      "location": "Craig Marketplace at 7121 W Craig Rd in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/1OJXMr6",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "3c82gi7",
-      "price": "$10.99",
-      "location": "Rainbow and Warm Springs at 7380 S Rainbow Blvd in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/3c82gi7",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "6SWfXl3",
-      "price": "$10.99",
-      "location": "Cheyenne Commons at 3101 N Rainbow Blvd in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/6SWfXl3",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "9cgb2MV",
-      "price": "$10.99",
-      "location": "Pahrump Valley Junction at 280 State Hwy 160 in Pahrump, NV",
-      "state": "NV",
-      "city": "Pahrump",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/9cgb2MV",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "Gp5ZTr9",
-      "price": "$10.99",
-      "location": "Park Central Plaza at 5960 Losee Rd in North Las Vegas, NV",
-      "state": "NV",
-      "city": "North Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/Gp5ZTr9",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "ITfBJZM",
-      "price": "$10.99",
-      "location": "Inspirada Marketplace at 2345 Via Inspirada in Henderson, NV",
-      "state": "NV",
-      "city": "Henderson",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/ITfBJZM",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "K7wpCOf",
-      "price": "$10.99",
-      "location": "Cadence at 815 E Lake Mead Pkwy in Henderson, NV",
-      "state": "NV",
-      "city": "Henderson",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/K7wpCOf",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "KIjfhlN",
-      "price": "$10.99",
-      "location": "Craig and Simmons at 3073 W Craig Rd in North Las Vegas, NV",
-      "state": "NV",
-      "city": "North Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/KIjfhlN",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "QRqVNWS",
-      "price": "$10.99",
-      "location": "Bermuda & Windmill Lane Plaza at 530 East Windmill Lane in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/QRqVNWS",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "dGwmuwF",
-      "price": "$10.99",
-      "location": "Sea Breeze Village at 1750 N Buffalo Dr in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/dGwmuwF",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "eEk5t8B",
-      "price": "$10.99",
-      "location": "Joshua Tree Plaza at 1018 Nevada Way in Boulder City, NV",
-      "state": "NV",
-      "city": "Boulder City",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/eEk5t8B",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "efTBxUe",
-      "price": "$10.99",
-      "location": "Rainbow Springs at 3675 S Rainbow Blvd in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/efTBxUe",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "lGBDuGn",
-      "price": "$10.99",
-      "location": "Parkway Springs Plaza at 2293 Green Valley Pkwy in Henderson, NV",
-      "state": "NV",
-      "city": "Henderson",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/lGBDuGn",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "lgJY4nW",
-      "price": "$10.99",
-      "location": "Rainbow Plaza at 877 S Rainbow in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/lgJY4nW",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "sQdcB5z",
-      "price": "$10.99",
-      "location": "The Lakes at 8465 W Sahara Ave in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/sQdcB5z",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "t6BqPZz",
-      "price": "$10.99",
-      "location": "Fort Apache at 9440 W Russell Rd in Las Vegas, NV",
-      "state": "NV",
-      "city": "Las Vegas",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/t6BqPZz",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "9HERXkk",
-      "price": "$9.99",
-      "location": "Shops at Ety Village at 1368 Ety Rd in Lancaster, OH",
-      "state": "OH",
-      "city": "Lancaster",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/9HERXkk",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "A16zfK1",
-      "price": "$9.99",
-      "location": "Lincoln Village at 4700 W Broad St in Columbus, OH",
-      "state": "OH",
-      "city": "Columbus",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/A16zfK1",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "GQ16ZQO",
-      "price": "$8.99",
-      "location": "Windmiller Plaza at 1031 Hill Rd N in Pickerington, OH",
-      "state": "OH",
-      "city": "Pickerington",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/GQ16ZQO",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "Gs9iH55",
-      "price": "$8.99",
-      "location": "Walnut Creek at 3797 S Hamilton Rd in Groveport, OH",
-      "state": "OH",
-      "city": "Groveport",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/Gs9iH55",
+      "url": "https://offers.greatclips.com/W9PDPvq",
       "source": "dealsfinders"
     },
     {
@@ -2103,36 +1843,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "aEKjwhl",
-      "price": "$9.99",
-      "location": "Logan Commons at 12900 State Route 664 S in Logan, OH",
-      "state": "OH",
-      "city": "Logan",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/aEKjwhl",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "cLX6QCo",
-      "price": "$9.99",
-      "location": "Georgesville Square at 1591 Georgesville Square Dr in Columbus, OH",
-      "state": "OH",
-      "city": "Columbus",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/cLX6QCo",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "iftdsvK",
-      "price": "$9.99",
-      "location": "Shoppes at Legacy Crossing at 310 McMahan Blvd in Marion, OH",
-      "state": "OH",
-      "city": "Marion",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/iftdsvK",
-      "source": "dealsfinders"
-    },
-    {
       "code": "nIiVee0",
       "price": "$7.99",
       "location": "Tri State Crossings at 208 Private Drive 288 in South Point, OH",
@@ -2143,123 +1853,63 @@
       "source": "dealsfinders"
     },
     {
-      "code": "ETRYroW",
-      "price": "$12.99",
-      "location": "East Norman Shopping Center at 627 12TH Ave NE in Norman, OK",
+      "code": "HoZy1Nx",
+      "price": "$6.00",
+      "location": "Cross Creek Durant at 3601 W Main St in Durant, OK",
       "state": "OK",
-      "city": "Norman",
+      "city": "Durant",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/ETRYroW",
+      "url": "https://offers.greatclips.com/HoZy1Nx",
       "source": "dealsfinders"
     },
     {
-      "code": "QaBy2gU",
-      "price": "$12.99",
-      "location": "Greenbriar at 12108 S Pennsylvania Ave in Oklahoma City, OK",
+      "code": "JTo9pWS",
+      "price": "$6.00",
+      "location": "Market Street at Ardmore at 1525 12th Ave NW in Ardmore, OK",
       "state": "OK",
-      "city": "Oklahoma City",
+      "city": "Ardmore",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/QaBy2gU",
+      "url": "https://offers.greatclips.com/JTo9pWS",
       "source": "dealsfinders"
     },
     {
-      "code": "S7Pahan",
-      "price": "$12.99",
-      "location": "Boulevard Marketplace at 101 N Douglas Blvd in Midwest City, OK",
+      "code": "QmSFTtt",
+      "price": "$6.00",
+      "location": "Cross Creek Durant at 3601 W Main St in Durant, OK",
       "state": "OK",
-      "city": "Midwest City",
+      "city": "Durant",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/S7Pahan",
+      "url": "https://offers.greatclips.com/QmSFTtt",
       "source": "dealsfinders"
     },
     {
-      "code": "SGaS2wP",
-      "price": "$12.99",
-      "location": "Center Marketplace at 5904 SE 15th St in Midwest City, OK",
+      "code": "SjaPq8G",
+      "price": "$6.00",
+      "location": "Ada at 1400 Lonnie Abbott Blvd in Ada, OK",
       "state": "OK",
-      "city": "Midwest City",
+      "city": "Ada",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/SGaS2wP",
+      "url": "https://offers.greatclips.com/SjaPq8G",
       "source": "dealsfinders"
     },
     {
-      "code": "coZRzzW",
-      "price": "$12.99",
-      "location": "Newcastle Plaza at 685 NW 32nd St in Newcastle, OK",
+      "code": "jzKWbGm",
+      "price": "$6.00",
+      "location": "Market Street at Ardmore at 1525 12th Ave NW in Ardmore, OK",
       "state": "OK",
-      "city": "Newcastle",
+      "city": "Ardmore",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/coZRzzW",
+      "url": "https://offers.greatclips.com/jzKWbGm",
       "source": "dealsfinders"
     },
     {
-      "code": "h3D7jmV",
-      "price": "$12.99",
-      "location": "Crest Center at 3000 SW 104th St in Oklahoma City, OK",
+      "code": "z7NWqhN",
+      "price": "$6.00",
+      "location": "Ada at 1400 Lonnie Abbott Blvd in Ada, OK",
       "state": "OK",
-      "city": "Oklahoma City",
+      "city": "Ada",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/h3D7jmV",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "vDrHi6P",
-      "price": "$12.99",
-      "location": "Homestead Center at 1333 N Santa Fe Ave in Edmond, OK",
-      "state": "OK",
-      "city": "Edmond",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/vDrHi6P",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "vK7zYpV",
-      "price": "$12.99",
-      "location": "University Town Center at 1436 24th Ave NW in Norman, OK",
-      "state": "OK",
-      "city": "Norman",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/vK7zYpV",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "xHA0lZY",
-      "price": "$12.99",
-      "location": "Silver Springs at 7640 NW Expressway in Oklahoma City, OK",
-      "state": "OK",
-      "city": "Oklahoma City",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/xHA0lZY",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "08QXhuP",
-      "price": "$14.99",
-      "location": "Hillsboro Fred Meyer at 6577 SE Tualatin Valley Hwy in Hillsboro, OR",
-      "state": "OR",
-      "city": "Hillsboro",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/08QXhuP",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "5fQRNqJ",
-      "price": "$14.99",
-      "location": "Hillsboro Promenade at 7462 E Main Street in Hillsboro, OR",
-      "state": "OR",
-      "city": "Hillsboro",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/5fQRNqJ",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "WZhnGh9",
-      "price": "$14.99",
-      "location": "Sunset Esplanade at 2471 SE Tualatin Valley Hwy in Hillsboro, OR",
-      "state": "OR",
-      "city": "Hillsboro",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/WZhnGh9",
+      "url": "https://offers.greatclips.com/z7NWqhN",
       "source": "dealsfinders"
     },
     {
@@ -2270,36 +1920,6 @@
       "city": "West Linn",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/kY3n2e1",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "GojVzWU",
-      "price": "$9.99",
-      "location": "Palmyra Shopping Center - 901 E Main Street in Palmyra, PA",
-      "state": "PA",
-      "city": "Palmyra",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/GojVzWU",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "QgnO4Y8",
-      "price": "$9.99",
-      "location": "Shoppes at Wyndham - 930 S Richland Ave in York, PA",
-      "state": "PA",
-      "city": "York",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/QgnO4Y8",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "XVQA1LP",
-      "price": "$9.99",
-      "location": "Hampden Marketplace - 4530 Marketplace Way in Enola, PA",
-      "state": "PA",
-      "city": "Enola",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/XVQA1LP",
       "source": "dealsfinders"
     },
     {
@@ -2333,16 +1953,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "mQFpQ69",
-      "price": "$9.99",
-      "location": "Harrison Food City at 8618 Tennessee Hwy 58 in Harrison, TN",
-      "state": "TN",
-      "city": "Harrison",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/mQFpQ69",
-      "source": "dealsfinders"
-    },
-    {
       "code": "znfeRdI",
       "price": "$16.99",
       "location": "Jackson Square at 447 S Jefferson Ave in Cookeville, TN",
@@ -2350,6 +1960,16 @@
       "city": "Cookeville",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/znfeRdI",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "0gYX3LV",
+      "price": "$9.99",
+      "location": "The RIM Shopping Center at 18427 RIM Dr in San Antonio, TX",
+      "state": "TX",
+      "city": "San Antonio",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/0gYX3LV",
       "source": "dealsfinders"
     },
     {
@@ -2363,33 +1983,33 @@
       "source": "dealsfinders"
     },
     {
-      "code": "5AfodgH",
-      "price": "$9.99",
-      "location": "Sharyland Towne Crossing - 2505 E Expressway 83 in Mission, TX",
+      "code": "3urVeSG",
+      "price": "$6.00",
+      "location": "Park Row Place at 2504 W Park Row Dr in Pantego, TX",
       "state": "TX",
-      "city": "Mission",
+      "city": "Pantego",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/5AfodgH",
+      "url": "https://offers.greatclips.com/3urVeSG",
       "source": "dealsfinders"
     },
     {
-      "code": "5LQ8U3w",
-      "price": "$9.99",
-      "location": "Helotes Town Center at 9708 Business Pkwy in Helotes, TX",
+      "code": "67jaS0v",
+      "price": "$6.00",
+      "location": "Valley View Central at 13260 Josey Lane in Farmers Branch, TX",
       "state": "TX",
-      "city": "Helotes",
+      "city": "Farmers Branch",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/5LQ8U3w",
+      "url": "https://offers.greatclips.com/67jaS0v",
       "source": "dealsfinders"
     },
     {
-      "code": "5P3Svvv",
-      "price": "$9.99",
-      "location": "Sunset Square at 1530 Austin Hwy in San Antonio, TX",
+      "code": "8BAG2hl",
+      "price": "$6.00",
+      "location": "Valley View Central at 13260 Josey Lane in Farmers Branch, TX",
       "state": "TX",
-      "city": "San Antonio",
+      "city": "Farmers Branch",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/5P3Svvv",
+      "url": "https://offers.greatclips.com/8BAG2hl",
       "source": "dealsfinders"
     },
     {
@@ -2403,13 +2023,53 @@
       "source": "dealsfinders"
     },
     {
-      "code": "FHANaB5",
+      "code": "8yZFop8",
       "price": "$9.99",
-      "location": "McCreless Market at 4130 S New Braunfels Ave in San Antonio, TX",
+      "location": "Southpark Village at 6994 S Zarzamora St in San Antonio, TX",
       "state": "TX",
       "city": "San Antonio",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/FHANaB5",
+      "url": "https://offers.greatclips.com/8yZFop8",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "9D1cwF8",
+      "price": "$6.00",
+      "location": "Weatherford Commons at 1968 S Main St in Weatherford, TX",
+      "state": "TX",
+      "city": "Weatherford",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/9D1cwF8",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "C7jtF6O",
+      "price": "$6.00",
+      "location": "Weatherford Commons at 1968 S Main St in Weatherford, TX",
+      "state": "TX",
+      "city": "Weatherford",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/C7jtF6O",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "ClGwVZH",
+      "price": "$9.99",
+      "location": "Westpointe Village at 1659 TX-46 W in New Braunfels, TX",
+      "state": "TX",
+      "city": "New Braunfels",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/ClGwVZH",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "DC9NvJO",
+      "price": "$6.00",
+      "location": "Market at Preston Forest at 6063 Forest Ln in Dallas, TX",
+      "state": "TX",
+      "city": "Dallas",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/DC9NvJO",
       "source": "dealsfinders"
     },
     {
@@ -2423,13 +2083,43 @@
       "source": "dealsfinders"
     },
     {
-      "code": "Gs3FjFW",
-      "price": "$9.99",
-      "location": "Thousand Oaks Centre at 2953 Thousand Oaks Dr in San Antonio, TX",
+      "code": "Fl8lD86",
+      "price": "$6.00",
+      "location": "Park Forest Northeast at 3767 Forest Ln in Dallas, TX",
       "state": "TX",
-      "city": "San Antonio",
+      "city": "Dallas",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/Gs3FjFW",
+      "url": "https://offers.greatclips.com/Fl8lD86",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "GeXH7U0",
+      "price": "$9.99",
+      "location": "Uvalde Shopping Center at 3250 East Main St in Uvalde, TX",
+      "state": "TX",
+      "city": "Uvalde",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/GeXH7U0",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "GwmX9Ep",
+      "price": "$5.00",
+      "location": "Katy Mills at 25116 Market Place Dr in Katy, TX",
+      "state": "TX",
+      "city": "Katy",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/GwmX9Ep",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "HA7wQom",
+      "price": "$6.00",
+      "location": "Left Bank Market at 628 Harrold St in Fort Worth, TX",
+      "state": "TX",
+      "city": "Fort Worth",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/HA7wQom",
       "source": "dealsfinders"
     },
     {
@@ -2463,53 +2153,43 @@
       "source": "dealsfinders"
     },
     {
-      "code": "LDnVcT5",
+      "code": "OMqTmhv",
+      "price": "$10.99",
+      "location": "Valley Ranch Centre at 820 S MacArthur Blvd in Coppell, TX",
+      "state": "TX",
+      "city": "Coppell",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/OMqTmhv",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "OXxStlY",
+      "price": "$6.00",
+      "location": "Market at Preston Forest at 6063 Forest Ln in Dallas, TX",
+      "state": "TX",
+      "city": "Dallas",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/OXxStlY",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "Qc0DL14",
       "price": "$9.99",
-      "location": "Seguin Best Center at 751 Best Dr in Seguin, TX",
+      "location": "SA Crossing at 11654 Bandera Rd in San Antonio, TX",
       "state": "TX",
-      "city": "Seguin",
+      "city": "San Antonio",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/LDnVcT5",
+      "url": "https://offers.greatclips.com/Qc0DL14",
       "source": "dealsfinders"
     },
     {
-      "code": "Lo9EKwu",
-      "price": "$7.99",
-      "location": "South Texas Plaza - 300 S Bibb Ave in Eagle Pass, TX",
+      "code": "R9dXLfj",
+      "price": "$6.00",
+      "location": "Paris at 3915 Lamar Ave in Paris, TX",
       "state": "TX",
-      "city": "Eagle Pass",
+      "city": "Paris",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/Lo9EKwu",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "OCpJqly",
-      "price": "$11.99",
-      "location": "Tradewind at 2200 SE 34th Ave in Amarillo, TX",
-      "state": "TX",
-      "city": "Amarillo",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/OCpJqly",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "OmhgQpY",
-      "price": "$7.99",
-      "location": "Sandstone Pointe at 11100 Sean Haggerty Dr in El Paso, TX",
-      "state": "TX",
-      "city": "El Paso",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/OmhgQpY",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "Oxas5cp",
-      "price": "$9.99",
-      "location": "Fate Village - 4970 E I-30 in Fate, TX",
-      "state": "TX",
-      "city": "Fate",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/Oxas5cp",
+      "url": "https://offers.greatclips.com/R9dXLfj",
       "source": "dealsfinders"
     },
     {
@@ -2543,23 +2223,53 @@
       "source": "dealsfinders"
     },
     {
-      "code": "UpYiXxX",
-      "price": "$9.99",
-      "location": "De Zavala Corners at 6390 De Zavala Rd in San Antonio, TX",
+      "code": "UvrqfUF",
+      "price": "$6.00",
+      "location": "Park Forest Northeast at 3767 Forest Ln in Dallas, TX",
       "state": "TX",
-      "city": "San Antonio",
+      "city": "Dallas",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/UpYiXxX",
+      "url": "https://offers.greatclips.com/UvrqfUF",
       "source": "dealsfinders"
     },
     {
-      "code": "anaxcRZ",
-      "price": "$11.99",
-      "location": "Summit Shopping Center at 3300 S Coulter St in Amarillo, TX",
+      "code": "X3UkO9A",
+      "price": "$6.00",
+      "location": "Sherman Town Center at 4114 Hwy 75 N in Sherman, TX",
       "state": "TX",
-      "city": "Amarillo",
+      "city": "Sherman",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/anaxcRZ",
+      "url": "https://offers.greatclips.com/X3UkO9A",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "bVclQqt",
+      "price": "$9.99",
+      "location": "HEB Shopping Center at 5910 Babcock Rd in San Antonio, TX",
+      "state": "TX",
+      "city": "San Antonio",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/bVclQqt",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "c3BKT0S",
+      "price": "$9.99",
+      "location": "Coldwater Creek at 2128 W Oaklawn Rd in Pleasanton, TX",
+      "state": "TX",
+      "city": "Pleasanton",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/c3BKT0S",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "cz4uiLJ",
+      "price": "$10.99",
+      "location": "Prestonwood Town Center at 5225 Belt Line Rd in Dallas, TX",
+      "state": "TX",
+      "city": "Dallas",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/cz4uiLJ",
       "source": "dealsfinders"
     },
     {
@@ -2573,23 +2283,13 @@
       "source": "dealsfinders"
     },
     {
-      "code": "dxMWGwL",
-      "price": "$9.99",
-      "location": "The Ridge - 1409 E Ridge Rd in McAllen, TX",
+      "code": "emUd0lw",
+      "price": "$10.99",
+      "location": "Market at Valley Parkway at 1079 W FM 3040 in Lewisville, TX",
       "state": "TX",
-      "city": "McAllen",
+      "city": "Lewisville",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/dxMWGwL",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "e53AEr6",
-      "price": "$9.99",
-      "location": "Menger Creek at 1421 S Main St in Boerne, TX",
-      "state": "TX",
-      "city": "Boerne",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/e53AEr6",
+      "url": "https://offers.greatclips.com/emUd0lw",
       "source": "dealsfinders"
     },
     {
@@ -2603,13 +2303,13 @@
       "source": "dealsfinders"
     },
     {
-      "code": "fbohWBx",
-      "price": "$9.99",
-      "location": "Wilderness Oak at 23522 Wilderness Oak in San Antonio, TX",
+      "code": "fftWw1c",
+      "price": "$6.00",
+      "location": "Coit Main Plaza at 8949 Coit Rd in Frisco, TX",
       "state": "TX",
-      "city": "San Antonio",
+      "city": "Frisco",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/fbohWBx",
+      "url": "https://offers.greatclips.com/fftWw1c",
       "source": "dealsfinders"
     },
     {
@@ -2623,13 +2323,33 @@
       "source": "dealsfinders"
     },
     {
-      "code": "hXS1i03",
+      "code": "gqUlno4",
       "price": "$9.99",
-      "location": "Cat Hollow at 16720 Ranch Road 620 in Round Rock, TX",
+      "location": "Hondo Village at 166 Menefee St in Hondo, TX",
       "state": "TX",
-      "city": "Round Rock",
+      "city": "Hondo",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/hXS1i03",
+      "url": "https://offers.greatclips.com/gqUlno4",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "hApS8BV",
+      "price": "$9.99",
+      "location": "Sunset Ridge at 6334 N New Braunfels Ave in San Antonio, TX",
+      "state": "TX",
+      "city": "San Antonio",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/hApS8BV",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "jiJcU3c",
+      "price": "$10.99",
+      "location": "Lakepointe Towne Crossing at 729 Hebron Pkwy in Lewisville, TX",
+      "state": "TX",
+      "city": "Lewisville",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/jiJcU3c",
       "source": "dealsfinders"
     },
     {
@@ -2653,53 +2373,63 @@
       "source": "dealsfinders"
     },
     {
-      "code": "m7BJR2b",
+      "code": "mqmNx2y",
+      "price": "$6.00",
+      "location": "Coit Main Plaza at 8949 Coit Rd in Frisco, TX",
+      "state": "TX",
+      "city": "Frisco",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/mqmNx2y",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "nU9Lmfq",
+      "price": "$6.00",
+      "location": "Paris at 3915 Lamar Ave in Paris, TX",
+      "state": "TX",
+      "city": "Paris",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/nU9Lmfq",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "o9GcCw9",
+      "price": "$6.00",
+      "location": "Sherman Town Center at 4114 Hwy 75 N in Sherman, TX",
+      "state": "TX",
+      "city": "Sherman",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/o9GcCw9",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "oRs7EWN",
+      "price": "$6.00",
+      "location": "Park Row Place at 2504 W Park Row Dr in Pantego, TX",
+      "state": "TX",
+      "city": "Pantego",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/oRs7EWN",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "ofP3HQK",
       "price": "$9.99",
-      "location": "Market at Boerne Stage at 24175 I-10 West in San Antonio, TX",
+      "location": "Brook Hollow at 15102 San Pedro Ave in San Antonio, TX",
       "state": "TX",
       "city": "San Antonio",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/m7BJR2b",
+      "url": "https://offers.greatclips.com/ofP3HQK",
       "source": "dealsfinders"
     },
     {
-      "code": "mvvO4HP",
-      "price": "$11.99",
-      "location": "Wolflin Village at 2613 Wolflin Ave in Amarillo, TX",
-      "state": "TX",
-      "city": "Amarillo",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/mvvO4HP",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "n05MZiv",
+      "code": "pDxDgGH",
       "price": "$9.99",
-      "location": "Hondo Village at 166 Menefee St in Hondo, TX",
+      "location": "Shops of Boerne at 1560 River Road in Boerne, TX",
       "state": "TX",
-      "city": "Hondo",
+      "city": "Boerne",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/n05MZiv",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "nE9MwvE",
-      "price": "$9.99",
-      "location": "Giddings Plaza at 2191 East Austin St in Giddings, TX",
-      "state": "TX",
-      "city": "Giddings",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/nE9MwvE",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "qwFMLMI",
-      "price": "$9.99",
-      "location": "Westwood Shopping Center at 3267 Bee Cave Road in Austin, TX",
-      "state": "TX",
-      "city": "Austin",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/qwFMLMI",
+      "url": "https://offers.greatclips.com/pDxDgGH",
       "source": "dealsfinders"
     },
     {
@@ -2723,6 +2453,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "sATg1bF",
+      "price": "$9.99",
+      "location": "Highland Knolls at 2020 S Fry Rd in Katy, TX",
+      "state": "TX",
+      "city": "Katy",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/sATg1bF",
+      "source": "dealsfinders"
+    },
+    {
       "code": "siVgWok",
       "price": "$10.99",
       "location": "Kensington Square at 4451 FM 2181 in Corinth, TX",
@@ -2730,6 +2470,16 @@
       "city": "Corinth",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/siVgWok",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "ti5VhlH",
+      "price": "$9.99",
+      "location": "Seguin Corners at 574 S Highway 123 Byp in Seguin, TX",
+      "state": "TX",
+      "city": "Seguin",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/ti5VhlH",
       "source": "dealsfinders"
     },
     {
@@ -2743,43 +2493,23 @@
       "source": "dealsfinders"
     },
     {
-      "code": "wLcnP1F",
-      "price": "$9.99",
-      "location": "Palo Alto at 8526 IH 35 S in San Antonio, TX",
+      "code": "zgWCM0F",
+      "price": "$6.00",
+      "location": "Eastchase Market at 1550 Eastchase Pkwy in Fort Worth, TX",
       "state": "TX",
-      "city": "San Antonio",
+      "city": "Fort Worth",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/wLcnP1F",
+      "url": "https://offers.greatclips.com/zgWCM0F",
       "source": "dealsfinders"
     },
     {
-      "code": "wQ0t2V2",
-      "price": "$9.99",
-      "location": "Pflugerville Crossing at 1552 FM 685 in Pflugerville, TX",
+      "code": "zl2DEq0",
+      "price": "$6.00",
+      "location": "Eastchase Market at 1550 Eastchase Pkwy in Fort Worth, TX",
       "state": "TX",
-      "city": "Pflugerville",
+      "city": "Fort Worth",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/wQ0t2V2",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "xvgJxiW",
-      "price": "$9.99",
-      "location": "HEB Shopping Center New Braunfels at 244 FM 306 in New Braunfels, TX",
-      "state": "TX",
-      "city": "New Braunfels",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/xvgJxiW",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "yZgwYmL",
-      "price": "$11.99",
-      "location": "Hillside at 6200 Hillside Rd in Amarillo, TX",
-      "state": "TX",
-      "city": "Amarillo",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/yZgwYmL",
+      "url": "https://offers.greatclips.com/zl2DEq0",
       "source": "dealsfinders"
     },
     {
@@ -2853,6 +2583,26 @@
       "source": "dealsfinders"
     },
     {
+      "code": "EKkq5sA",
+      "price": "$9.99",
+      "location": "Richfield Retail Center at 178 W 1500 S in Richfield, UT",
+      "state": "UT",
+      "city": "Richfield",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/EKkq5sA",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "GBUePmy",
+      "price": "$9.99",
+      "location": "Harvest Village at 10384 S River Heights Dr in South Jordan, UT",
+      "state": "UT",
+      "city": "South Jordan",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/GBUePmy",
+      "source": "dealsfinders"
+    },
+    {
       "code": "GRaHGVe",
       "price": "$9.99",
       "location": "Brickyard Plaza at 3292 S 1300 E in Salt Lake City, UT",
@@ -2883,6 +2633,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "OSJmTQm",
+      "price": "$12.99",
+      "location": "Foxglove at 1286 N Hwy 89 in Farmington, UT",
+      "state": "UT",
+      "city": "Farmington",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/OSJmTQm",
+      "source": "dealsfinders"
+    },
+    {
       "code": "PRPuzEk",
       "price": "$9.99",
       "location": "Country Hills at 4281 Harrison Blvd in South Ogden, UT",
@@ -2893,6 +2653,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "TAlfjbD",
+      "price": "$12.99",
+      "location": "Cross Point at 5737 S Harrison Blvd in South Ogden, UT",
+      "state": "UT",
+      "city": "South Ogden",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/TAlfjbD",
+      "source": "dealsfinders"
+    },
+    {
       "code": "X01ZANe",
       "price": "$9.99",
       "location": "Hidden Valley Shopping Center at 1186 E Draper Parkway Blvd in Draper, UT",
@@ -2900,6 +2670,16 @@
       "city": "Draper",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/X01ZANe",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "XBjezr4",
+      "price": "$12.99",
+      "location": "Heber City Plaza at 520 N Main St in Heber City, UT",
+      "state": "UT",
+      "city": "Heber City",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/XBjezr4",
       "source": "dealsfinders"
     },
     {
@@ -2923,6 +2703,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "fWNKzff",
+      "price": "$9.99",
+      "location": "Providence Town Center at 2 N Highway 165 in Providence, UT",
+      "state": "UT",
+      "city": "Providence",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/fWNKzff",
+      "source": "dealsfinders"
+    },
+    {
       "code": "iOLH7sl",
       "price": "$12.99",
       "location": "The Orchards at 834 E 800 N in Orem, UT",
@@ -2930,6 +2720,26 @@
       "city": "Orem",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/iOLH7sl",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "lCQ82jd",
+      "price": "$12.99",
+      "location": "Wyndom Square at 1330 E Hwy 193 in Layton, UT",
+      "state": "UT",
+      "city": "Layton",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/lCQ82jd",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "mcqvFwN",
+      "price": "$9.99",
+      "location": "Willowwood at 3573 W 3500 S in West Valley City, UT",
+      "state": "UT",
+      "city": "West Valley City",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/mcqvFwN",
       "source": "dealsfinders"
     },
     {
@@ -2943,6 +2753,16 @@
       "source": "dealsfinders"
     },
     {
+      "code": "n2as8AD",
+      "price": "$9.99",
+      "location": "Trail Crossing at 5414 W Daybreak Pkwy in South Jordan, UT",
+      "state": "UT",
+      "city": "South Jordan",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/n2as8AD",
+      "source": "dealsfinders"
+    },
+    {
       "code": "pdmhMGO",
       "price": "$9.99",
       "location": "Mill Creek Plaza at 863 E 4500 S in Salt Lake City, UT",
@@ -2953,6 +2773,26 @@
       "source": "dealsfinders"
     },
     {
+      "code": "rWn50z1",
+      "price": "$9.99",
+      "location": "The Highlands at 5688 W 7800 S in West Jordan, UT",
+      "state": "UT",
+      "city": "West Jordan",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/rWn50z1",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "uBYPqqb",
+      "price": "$12.99",
+      "location": "Newpark Center at 1182 Center Dr in Park City, UT",
+      "state": "UT",
+      "city": "Park City",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/uBYPqqb",
+      "source": "dealsfinders"
+    },
+    {
       "code": "xFdER5E",
       "price": "$9.99",
       "location": "East Village SC at 2065 S 2300 E in Salt Lake City, UT",
@@ -2960,6 +2800,16 @@
       "city": "Salt Lake City",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/xFdER5E",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "BG6Nyf7",
+      "price": "$14.99",
+      "location": "Shops at West Falls Church at 7395 G Route 29 in Falls Church, VA",
+      "state": "VA",
+      "city": "Falls Church",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/BG6Nyf7",
       "source": "dealsfinders"
     },
     {
@@ -2983,26 +2833,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "EeKWZSp",
-      "price": "$12.99",
-      "location": "Plaza at Marysville - 1262 State Ave in Marysville, WA",
-      "state": "WA",
-      "city": "Marysville",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/EeKWZSp",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "c1sZgIY",
-      "price": "$9.99",
-      "location": "Merritt Creek Farm - 3030 Champion Drive in Barboursville, WV",
-      "state": "WV",
-      "city": "Barboursville",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/c1sZgIY",
-      "source": "dealsfinders"
-    },
-    {
       "code": "hEUlIqc",
       "price": "$9.99",
       "location": "Park Place at 46 MacCorkle Ave SW in South Charleston, WV",
@@ -3013,43 +2843,23 @@
       "source": "dealsfinders"
     },
     {
-      "code": "ib8J5kc",
+      "code": "UtS50cr",
       "price": "$9.99",
-      "location": "Nitro Marketplace - 60 Nitro Marketplace in Cross Lanes, WV",
-      "state": "WV",
-      "city": "Cross Lanes",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/ib8J5kc",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "lQRe8Yg",
-      "price": "$7.99",
-      "location": "Park Place at 46 MacCorkle Ave SW in South Charleston, WV",
-      "state": "WV",
-      "city": "South Charleston",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/lQRe8Yg",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "YMagNUR",
-      "price": "$12.99",
-      "location": "Cheyenne area  salons",
+      "location": "Rock Springs Plaza at 1403 Dewar Dr in Rock Springs, WY",
       "state": "WY",
-      "city": "",
+      "city": "Rock Springs",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/YMagNUR",
+      "url": "https://offers.greatclips.com/UtS50cr",
       "source": "dealsfinders"
     },
     {
-      "code": "oLyMMcQ",
-      "price": "$12.99",
-      "location": "Casper area  salons",
-      "state": "WY",
-      "city": "",
+      "code": "4iE0pf1",
+      "price": "$16.99",
+      "location": "London Station at 100-10362 King George Hwy in Surrey, BC",
+      "state": "",
+      "city": "Surrey",
       "expiration": "Active",
-      "url": "https://offers.greatclips.com/oLyMMcQ",
+      "url": "https://offers.greatclips.com/4iE0pf1",
       "source": "dealsfinders"
     },
     {
@@ -3060,6 +2870,16 @@
       "city": "Markham",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/78FWnio",
+      "source": "dealsfinders"
+    },
+    {
+      "code": "7PVlglN",
+      "price": "$18.99",
+      "location": "Garden City Shopping Center at 440-9100  Blundell Rd in Richmond, BC",
+      "state": "",
+      "city": "Richmond",
+      "expiration": "Active",
+      "url": "https://offers.greatclips.com/7PVlglN",
       "source": "dealsfinders"
     },
     {
@@ -3113,26 +2933,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "T2zXZSS",
-      "price": "$3.00",
-      "location": "South Edmonton Commons at 9820 22 Ave NW in Edmonton, AB",
-      "state": "",
-      "city": "Edmonton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/T2zXZSS",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "Tx6JYap",
-      "price": "$3.00",
-      "location": "Ottewell Plaza at 6152 90 Ave NW in Edmonton, AB",
-      "state": "",
-      "city": "Edmonton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/Tx6JYap",
-      "source": "dealsfinders"
-    },
-    {
       "code": "WguoJdx",
       "price": "$5.00",
       "location": "Creekside Crossing at 1510 Dundas St E in Mississauga, ON",
@@ -3140,16 +2940,6 @@
       "city": "Mississauga",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/WguoJdx",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "a2vaBoN",
-      "price": "$3.00",
-      "location": "Mayfield Commons at 248 Mayfield Common NW in Edmonton, AB",
-      "state": "",
-      "city": "Edmonton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/a2vaBoN",
       "source": "dealsfinders"
     },
     {
@@ -3183,36 +2973,6 @@
       "source": "dealsfinders"
     },
     {
-      "code": "kMBd89W",
-      "price": "$3.00",
-      "location": "Market at the Meadows at 2306 24th St NW in Edmonton, AB",
-      "state": "",
-      "city": "Edmonton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/kMBd89W",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "nHwphCB",
-      "price": "$3.00",
-      "location": "Castle Downs at 15373 Castle Downs Rd in Edmonton, AB",
-      "state": "",
-      "city": "Edmonton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/nHwphCB",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "nWsiNtQ",
-      "price": "$3.00",
-      "location": "Clareview at 3824 137 Ave NW in Edmonton, AB",
-      "state": "",
-      "city": "Edmonton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/nWsiNtQ",
-      "source": "dealsfinders"
-    },
-    {
       "code": "rzCLtv9",
       "price": "$18.99",
       "location": "Maple at 1850 Major McKenzie Dr in Vaughan, ON",
@@ -3230,16 +2990,6 @@
       "city": "Mississauga",
       "expiration": "Active",
       "url": "https://offers.greatclips.com/svyuamG",
-      "source": "dealsfinders"
-    },
-    {
-      "code": "t7CZsCd",
-      "price": "$3.00",
-      "location": "Namao Centre at 16053 97th St NW in Edmonton, AB",
-      "state": "",
-      "city": "Edmonton",
-      "expiration": "Active",
-      "url": "https://offers.greatclips.com/t7CZsCd",
       "source": "dealsfinders"
     }
   ]
